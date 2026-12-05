@@ -52,5 +52,5 @@ Two spaces are available for lease:
 ## Site info
 
 - [Disclaimer](https://yalelandingabq.com/disclaimer/): Hours, menus and images on the Yale Landing website are provided for general information and may change without notice. Contact each business directly.
-- [Privacy Policy](https://yalelandingabq.com/privacy/): How the Yale Landing website handles data. No forms, cookies or analytics anywhere except the one text-updates sign-up page — this page explains exactly what is and is not collected.
+- [Privacy Policy](https://yalelandingabq.com/privacy/): How the Yale Landing website handles data. No forms, accounts or advertising. Google Analytics counts visits and sets cookies; this page explains exactly what is and is not collected.
 - [Terms of Service](https://yalelandingabq.com/terms/): Terms governing use of the Yale Landing website, including the accuracy disclaimer, third-party content, leasing material and limitation of liability.

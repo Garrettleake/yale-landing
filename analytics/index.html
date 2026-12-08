@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Marketing numbers | Yale Landing</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Private page.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
+
+<!--
+  Private numbers page. Not linked from the site, not in the sitemap, noindex.
+  The numbers live in /assets/data/analytics.json, encrypted (AES-256-GCM) with a
+  key made from the PIN (PBKDF2-SHA256). The PIN is not in this page or the repo;
+  a wrong PIN simply fails to decrypt. The daily check rewrites that one file.
+-->
+<style>
+:root {
+  --navy: #0B1B33; --ink: #05101F; --white: #FFFFFF; --tan: #EDE8E4; --peach: #F6F3F0;
+  --red: #C4162A; --green: #1B6B58; --brass: #B4903A; --gray: #5A6478; --gray-lt: #8B94A6; --line: #DFDAD5;
+  --sans: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Archivo", "Inter", "Helvetica Neue", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--navy);
+       background: var(--peach); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+.wordmark { font-family: var(--display); font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+            font-size: 1.05rem; color: var(--navy); text-decoration: none; }
+.wordmark span { color: var(--brass); }
+
+/* ---------- lock screen ---------- */
+#lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.gate { width: 100%; max-width: 380px; background: var(--white); border: 1px solid var(--line);
+        border-top: 4px solid var(--navy); border-radius: 6px; padding: 28px 24px 24px; text-align: center; }
+.gate h1 { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 14px 0 4px; }
+.gate p { margin: 0 0 18px; color: var(--gray); font-size: .95rem; }
+.gate label { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+              color: var(--gray); margin-bottom: 8px; }
+#pin { width: 100%; font: 700 1.9rem/1 var(--display); letter-spacing: .5em; text-indent: .5em; text-align: center;
+       padding: 14px 8px; color: var(--navy); background: var(--peach); border: 2px solid var(--line); border-radius: 6px; }
+#pin:focus { outline: none; border-color: var(--navy); background: var(--white); }
+#go { width: 100%; margin-top: 12px; padding: 13px 16px; font: 700 1rem var(--sans); color: var(--white);
+      background: var(--navy); border: 0; border-radius: 6px; cursor: pointer; }
+#go:hover { background: var(--ink); }
+#go:disabled { opacity: .6; cursor: default; }
+#go:focus-visible, .lockbtn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+#msg { min-height: 1.5em; margin: 12px 0 0; font-size: .92rem; font-weight: 600; color: var(--red); }
+#msg.quiet { color: var(--gray); font-weight: 500; }
+.gate .stamp { margin: 14px 0 0; font-size: .8rem; color: var(--gray-lt); }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+/* ---------- dashboard ---------- */
+.bar { background: var(--white); border-bottom: 1px solid var(--line); }
+.bar div { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.lockbtn { font: 600 .85rem var(--sans); color: var(--navy); background: var(--white); border: 1px solid var(--line);
+           border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.lockbtn:hover { border-color: var(--navy); }
+.page { max-width: 1040px; margin: 0 auto; padding: 22px 16px 48px; }
+.page h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.5vw, 2.2rem); line-height: 1.1; margin: 0 0 4px; }
+.meta { margin: 0 0 18px; color: var(--gray); font-size: .93rem; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+.tile { background: var(--navy); color: var(--white); border-radius: 6px; padding: 14px 14px 12px; min-width: 0; }
+.tile .lab { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C9D2E0; }
+.tile .val { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1.1;
+             margin: 4px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .sub { font-size: .82rem; color: #C9D2E0; line-height: 1.35; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 16px 16px 12px; margin-bottom: 14px; }
+.card h2 { font-family: var(--display); font-weight: 800; font-size: 1.08rem; line-height: 1.2; margin: 0 0 10px;
+           padding-bottom: 8px; border-bottom: 2px solid var(--brass); }
+.card p { margin: 0 0 10px; }
+.card p.note { font-size: .85rem; color: var(--gray); }
+.card ul { margin: 0 0 8px; padding-left: 20px; }
+.card li { margin: 0 0 7px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px 6px; padding: 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; padding: 8px 10px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+     color: var(--gray); background: var(--peach); border-bottom: 2px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.r, th.r { text-align: right; }
+td.r { white-space: nowrap; }
+tr.total td { font-weight: 700; background: var(--peach); border-top: 2px solid var(--line); }
+td small { display: block; font-size: .74rem; color: var(--gray-lt); white-space: nowrap; }
+.up { color: var(--green); font-weight: 700; }
+.down { color: var(--red); font-weight: 700; }
+table.kv td:first-child { width: 36%; color: var(--gray); font-weight: 600; font-size: .88rem; }
+.foot { margin: 18px 0 0; font-size: .82rem; color: var(--gray); }
+table.hist td:first-child { white-space: nowrap; }
+@media (max-width: 600px) {
+  .card { padding: 14px 12px 10px; }
+  table { font-size: .82rem; }
+  th, td { padding: 7px 5px; }
+  th { white-space: normal; font-size: .62rem; letter-spacing: .03em; vertical-align: bottom; }
+  td.r { white-space: normal; }
+  td small { white-space: normal; font-size: .68rem; }
+}
+</style>
+</head>
+<body>
+
+<main id="lock">
+  <form class="gate" id="gate" autocomplete="off">
+    <span class="wordmark">Yale <span>Landing</span></span>
+    <h1>Marketing numbers</h1>
+    <p>This page is private.</p>
+    <label for="pin">Enter the PIN</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-describedby="msg" autofocus>
+    <button id="go" type="submit">Open</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <p class="stamp" id="stamp"></p>
+    <noscript><p>This page needs JavaScript turned on.</p></noscript>
+  </form>
+</main>
+
+<div id="dash" hidden>
+  <header class="bar"><div>
+    <span class="wordmark">Yale <span>Landing</span></span>
+    <button class="lockbtn" id="relock" type="button">Lock</button>
+  </div></header>
+  <main class="page">
+    <h1>Marketing numbers</h1>
+    <p class="meta" id="meta"></p>
+    <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+    <div id="cards"></div>
+    <p class="foot">These are the same numbers as the daily report. The page refreshes after each daily check; Google posts its listing numbers a few days late.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = '/assets/data/analytics.json';
+  var KEEP = 'yl-numbers-key';
+  var $ = function (id) { return document.getElementById(id); };
+  var blobP = null;
+
+  function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function b64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function getBlob() {
+    if (!blobP) blobP = fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('nodata'); return r.json();
+    });
+    blobP.catch(function () { blobP = null; });
+    return blobP;
+  }
+  function keyFromPin(pin, blob) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']).then(function (km) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(blob.salt), iterations: blob.iter, hash: 'SHA-256' }, km, 256);
+    }).then(function (bits) { return new Uint8Array(bits); });
+  }
+  function decrypt(raw, blob) {
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(blob.iv) }, key, bytes(blob.ct));
+    }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  function remember(raw) { try { sessionStorage.setItem(KEEP, b64(raw)); } catch (e) {} }
+  function recall() { try { var v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch (e) { return null; } }
+  function forget() { try { sessionStorage.removeItem(KEEP); } catch (e) {} }
+
+  /* ---------- drawing ---------- */
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function cellClass(t) { return /^\+\s?\d/.test(t) ? 'up' : (/^[\-−]\s?\d/.test(t) ? 'down' : ''); }
+  function table(b) {
+    var wrap = el('div', 'scroll'), t = el('table'), al = b.align || [];
+    var right = function (i) { return (al[i] || (i === 0 ? 'left' : 'right')) === 'right'; };
+    if (b.headers && b.headers.length) {
+      var hr = el('tr');
+      b.headers.forEach(function (h, i) { hr.appendChild(el('th', right(i) ? 'r' : '', h)); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    }
+    var tb = el('tbody');
+    (b.rows || []).forEach(function (row, ri) {
+      var tr = el('tr', b.total_last && ri === b.rows.length - 1 ? 'total' : '');
+      row.forEach(function (c, i) {
+        var td = el('td', right(i) ? 'r' : ''), k = cellClass(String(c));
+        if (k) td.appendChild(el('span', k, c)); else td.textContent = c;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); return wrap;
+  }
+  function block(b) {
+    if (b.type === 'table') return table(b);
+    if (b.type === 'kv') {
+      var w = el('div', 'scroll'), t = el('table', 'kv'), tb = el('tbody');
+      b.rows.forEach(function (r) { var tr = el('tr'); tr.appendChild(el('td', '', r[0])); tr.appendChild(el('td', '', r[1])); tb.appendChild(tr); });
+      t.appendChild(tb); w.appendChild(t); return w;
+    }
+    if (b.type === 'ul') { var u = el('ul'); b.items.forEach(function (i) { u.appendChild(el('li', '', i)); }); return u; }
+    return el('p', b.type === 'note' ? 'note' : '', b.text);
+  }
+  function card(title, nodes) {
+    var c = el('section', 'card'); c.appendChild(el('h2', '', title));
+    nodes.forEach(function (n) { c.appendChild(n); }); return c;
+  }
+  function historyTable(rows) {
+    var wrap = el('div', 'scroll'), t = el('table', 'hist'), hr = el('tr');
+    ['Report', 'Emails sent', 'Ad spend', 'Profile views', 'Directions'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
+    var th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var tr = el('tr'); tr.appendChild(el('td', '', r.date));
+      [['emails'], ['spend'], ['views', 'views_note'], ['directions', 'directions_note']].forEach(function (k) {
+        var td = el('td', 'r', r[k[0]] || '');
+        if (k[1] && r[k[1]]) td.appendChild(el('small', '', r[k[1]]));
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); return wrap;
+  }
+  function draw(d) {
+    $('meta').textContent = 'Updated ' + d.date + (d.checked ? ', checked ' + d.checked : '');
+    var tiles = $('tiles'); tiles.textContent = '';
+    (d.kpis || []).forEach(function (k) {
+      var t = el('div', 'tile'); t.appendChild(el('div', 'lab', k.label)); t.appendChild(el('div', 'val', k.value));
+      if (k.sub) t.appendChild(el('div', 'sub', k.sub)); tiles.appendChild(t);
+    });
+    var cards = $('cards'); cards.textContent = '';
+    if (d.summary && d.summary.length) cards.appendChild(card('In short', [block({ type: 'ul', items: d.summary })]));
+    (d.sections || []).forEach(function (s) { cards.appendChild(card(s.title, s.blocks.map(block))); });
+    if (d.history && d.history.length) cards.appendChild(card('Day by day', [
+      historyTable(d.history),
+      el('p', 'note', 'Emails sent is the running total since Nov 3. Ad spend, profile views and directions are month to date, so they start over each month.')
+    ]));
+    $('lock').hidden = true; $('dash').hidden = false; window.scrollTo(0, 0);
+  }
+
+  /* ---------- lock screen ---------- */
+  var busy = false;
+  function say(text, quiet) { var m = $('msg'); m.textContent = text || ''; m.className = quiet ? 'quiet' : ''; }
+  function tryPin() {
+    var pin = $('pin').value.trim();
+    if (!pin || busy) return;
+    busy = true; $('go').disabled = true; say('Checking…', true);
+    var blob;
+    getBlob().then(function (b) { blob = b; return keyFromPin(pin, b); }).then(function (raw) {
+      return decrypt(raw, blob).then(function (d) { remember(raw); $('pin').value = ''; say(''); draw(d); });
+    }).catch(function (e) {
+      if (e && e.message === 'nodata' || e instanceof TypeError || e instanceof SyntaxError) {
+        say('The numbers could not be loaded. Check the connection and try again.');
+      } else {
+        say('That PIN did not work.');
+        var g = $('gate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+        $('pin').value = ''; $('pin').focus();
+      }
+    }).then(function () { busy = false; $('go').disabled = false; });
+  }
+  $('gate').addEventListener('submit', function (e) { e.preventDefault(); tryPin(); });
+  $('relock').addEventListener('click', function () { forget(); $('dash').hidden = true; $('lock').hidden = false; say(''); $('pin').focus(); });
+
+  if (!(window.crypto && crypto.subtle && window.TextEncoder)) {
+    say('This browser cannot open the page. Try a current version of Chrome or Safari.');
+    $('go').disabled = true;
+    return;
+  }
+  getBlob().then(function (b) {
+    if (b.updated) {
+      var p = b.updated.split('-'), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1];
+      $('stamp').textContent = 'Last updated ' + mo + ' ' + (+p[2]) + ', ' + p[0];
+    }
+    if (b.len) $('pin').addEventListener('input', function () { if ($('pin').value.trim().length === b.len) tryPin(); });
+    var raw = recall();
+    if (raw) decrypt(raw, b).then(draw).catch(forget);
+  }).catch(function () { say('The numbers could not be loaded. Check the connection and try again.'); });
+})();
+</script>
+</body>
+</html>

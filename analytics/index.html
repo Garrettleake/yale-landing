@@ -96,6 +96,20 @@ td small { display: block; font-size: .74rem; color: var(--gray-lt); white-space
 table.kv td:first-child { width: 36%; color: var(--gray); font-weight: 600; font-size: .88rem; }
 .foot { margin: 18px 0 0; font-size: .82rem; color: var(--gray); }
 table.hist td:first-child { white-space: nowrap; }
+tr.g { cursor: pointer; }
+tr.g td:first-child::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--brass); }
+tr.g.open td:first-child::before { content: "\25BE"; }
+tr.g:focus-visible { outline: 3px solid var(--brass); outline-offset: -3px; }
+tr.c td { background: var(--peach); font-size: .86em; color: var(--gray); }
+tr.c td:first-child { padding-left: 28px; overflow-wrap: anywhere; }
+.more { margin: 2px 0 8px; font: 600 .85rem var(--sans); color: var(--navy); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.vids { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-bottom: 6px; }
+.vbtn { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); font: 600 .95rem var(--sans); color: var(--navy); cursor: pointer; }
+.vbtn small { display: block; font-weight: 500; font-size: .78rem; color: var(--gray); }
+.vbtn[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--brass); }
+.vbtn:focus-visible, .more:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.vplayer { margin: 12px auto 6px; width: min(100%, 300px); aspect-ratio: 9 / 16; background: var(--ink); border-radius: 8px; overflow: hidden; }
+.vplayer video { width: 100%; height: 100%; display: block; }
 .latest { margin: 26px 0 12px; font-family: var(--display); font-weight: 800; font-size: .8rem; letter-spacing: .1em;
           text-transform: uppercase; color: var(--gray); }
 .empty { color: var(--gray); margin: 0 0 6px; }
@@ -188,28 +202,84 @@ table.hist td:first-child { white-space: nowrap; }
 (function () {
   'use strict';
   var DATA = '/assets/data/analytics.json';
+  /* The daily check writes the same encrypted data into this Google Sheet, so the page is current without
+     a website push. The file above is only the fallback. The sheet holds ciphertext and nothing else. */
+  var SHEET = 'https://docs.google.com/spreadsheets/d/1R-Ga4631J_Ub1w4wUaBlPZv2m3I6gfre1i0458Ryw-k/gviz/tq?tqx=out:csv&gid=0&headers=0';
+  var VIDEOS = '/assets/data/videos/';
+  var TAPS_SINCE = '2026-12-07';
+  var KEYRAW = null;
   var KEEP = 'yl-numbers-key';
   var $ = function (id) { return document.getElementById(id); };
   var blobP = null;
 
   function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function b64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function csv(text) {                      /* quoted CSV, one row per line */
+    return text.split(/\r?\n/).filter(Boolean).map(function (line) {
+      var out = [], m, re = /"((?:[^"]|"")*)"|([^,]+)/g;
+      while ((m = re.exec(line))) out.push((m[1] != null ? m[1].replace(/""/g, '"') : m[2]).replace(/^~/, ''));
+      return out;
+    });
+  }
+  function fromSheet() {
+    var ac = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ac) ac.abort(); }, 5000);   /* never wait long on the sheet */
+    return fetch(SHEET + '&t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('nosheet'); return r.text(); }).then(function (t) {
+      var rows = csv(t), h = rows[0] || [];
+      if (h[0] === 'yl3') {               /* a log: row 2 is the full copy, each later row is one day's update */
+        var chunks = rows.slice(1).filter(function (r) { return r.length >= 3 && r[0] && r[2]; }).map(function (r) { return { iv: r[0], day: r[1], ct: r.slice(2).join('') }; });
+        if (!chunks.length) throw new Error('nosheet');
+        return { iter: +h[1], len: +h[2], salt: h[3], updated: chunks[chunks.length - 1].day, chunks: chunks, via: 'sheet' };
+      }
+      if (!/^yl[12]$/.test(h[0]) || rows.length < 1 + (+h[6])) throw new Error('nosheet');
+      var ct = ''; for (var i = 1; i <= +h[6]; i++) ct += rows[i][0];
+      return { iter: +h[1], len: +h[2], salt: h[3], iv: h[4], updated: h[5], ct: ct, z: h[0] === 'yl2' ? 1 : 0, via: 'sheet' };
+    });
+  }
+  function fromFile() {
+    return fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nodata'); return r.json(); });
+  }
   function getBlob() {
-    if (!blobP) blobP = fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('nodata'); return r.json();
+    if (!blobP) blobP = Promise.all([fromSheet().catch(function () { return null; }), fromFile().catch(function () { return null; })]).then(function (b) {
+      var best = b[0] && b[1] ? (b[0].updated >= b[1].updated ? b[0] : b[1]) : (b[0] || b[1]);   /* whichever is newer */
+      if (!best) throw new Error('nodata'); return best;
     });
     blobP.catch(function () { blobP = null; });
     return blobP;
+  }
+  function gunzip(buf) {
+    if (!window.DecompressionStream) throw new Error('old');
+    var ds = new DecompressionStream('gzip'), w = ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close();
+    return new Response(ds.readable).arrayBuffer();
   }
   function keyFromPin(pin, blob) {
     return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']).then(function (km) {
       return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(blob.salt), iterations: blob.iter, hash: 'SHA-256' }, km, 256);
     }).then(function (bits) { return new Uint8Array(bits); });
   }
+  function open1(key, c) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(c.iv) }, key, bytes(c.ct)).then(gunzip)
+      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  function merge(D, o) {                    /* apply one day's update to the data */
+    var F = D.facts;
+    Object.keys(o.clear || {}).forEach(function (g) { F[g] = (F[g] || []).filter(function (r) { return o.clear[g].indexOf(r.e) < 0; }); });
+    Object.keys(o.facts || {}).forEach(function (g) { F[g] = (F[g] || []).concat(o.facts[g]).sort(function (a, b) { return a.e < b.e ? -1 : a.e > b.e ? 1 : 0; }); });
+    Object.keys(o.report || {}).forEach(function (k) { D[k] = o.report[k]; });
+  }
   function decrypt(raw, blob) {
     return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(blob.iv) }, key, bytes(blob.ct));
-    }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+      if (!blob.chunks) return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(blob.iv) }, key, bytes(blob.ct))
+        .then(function (pt) { KEYRAW = raw; return blob.z ? gunzip(pt) : pt; })
+        .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+      return open1(key, blob.chunks[0]).then(function (first) {
+        if (!first.base) throw new Error('nobase');
+        KEYRAW = raw;
+        var D = first.base;
+        return blob.chunks.slice(1).reduce(function (p, c) {
+          return p.then(function () { return open1(key, c).then(function (o) { merge(D, o); }, function () { D.missed = (D.missed || 0) + 1; }); });
+        }, Promise.resolve()).then(function () { return D; });
+      });
+    });
   }
   function remember(raw) { try { sessionStorage.setItem(KEEP, b64(raw)); } catch (e) {} }
   function recall() { try { var v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch (e) { return null; } }
@@ -307,9 +377,86 @@ table.hist td:first-child { white-space: nowrap; }
       table({ headers: ['On Google', span(gb[0].s || gb[0].e, through)], rows: [
         ['Profile views', n0(sum(gb, 'v'))], ['Website clicks', n0(sum(gb, 'w'))], ['Direction requests', n0(sum(gb, 'd'))], ['Calls', n0(sum(gb, 'c'))]] })
     ] : [el('p', 'empty', 'Google has not posted numbers for these dates yet.')]));
-    // Website visitors (Google Analytics), once there are rows
-    if (ga.length) out.push(card('Website visitors', [table({ headers: ['On the website', span(ga[0].s || ga[0].e, ga[ga.length - 1].e)],
-      rows: [['Visitors', n0(sum(ga, 'u'))], ['Page views', n0(sum(ga, 'pv'))]] })]));
+    // ----- the website: visitors, pages, sources, taps, Google search (each follows the period) -----
+    var group = function (rows, key, cols) {
+      var m = {}, order = [];
+      rows.forEach(function (r) { var k = key(r); if (!m[k]) { m[k] = { k: k, kids: {} }; cols.forEach(function (c) { m[k][c] = 0; }); order.push(k); } cols.forEach(function (c) { m[k][c] += r[c] || 0; }); });
+      return order.map(function (k) { return m[k]; });
+    };
+    var top = function (list, by) { return list.slice().sort(function (a, b) { return b[by] - a[by]; }); };
+    /* a table whose rows open to show what is underneath them */
+    var drill = function (headers, rows, limit) {
+      var wrap = el('div', 'scroll'), t = el('table'), hr = el('tr'), tb = el('tbody'), hidden = [];
+      headers.forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
+      rows.forEach(function (r, ri) {
+        var tr = el('tr', r.kids && r.kids.length ? 'g' : ''); r.cells.forEach(function (c, i) { tr.appendChild(el('td', i ? 'r' : '', c)); });
+        var kids = (r.kids || []).map(function (k) { var c = el('tr', 'c'); c.hidden = true; k.forEach(function (x, i) { c.appendChild(el('td', i ? 'r' : '', x)); }); return c; });
+        if (kids.length) {
+          tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-expanded', 'false');
+          var flip = function () { var open = tr.classList.toggle('open'); tr.setAttribute('aria-expanded', open ? 'true' : 'false'); kids.forEach(function (k) { k.hidden = !open; }); };
+          tr.addEventListener('click', flip); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+        }
+        if (limit && ri >= limit) { tr.hidden = true; hidden.push(tr); }
+        tb.appendChild(tr); kids.forEach(function (k) { tb.appendChild(k); });
+      });
+      t.appendChild(tb); wrap.appendChild(t);
+      if (!hidden.length) return [wrap];
+      var more = el('button', 'more', 'Show all ' + rows.length); more.type = 'button';
+      more.addEventListener('click', function () { hidden.forEach(function (h) { h.hidden = false; }); more.remove(); });
+      return [wrap, more];
+    };
+    var KIND = { directions: 'Got directions (picked a map app)', directions_menu: 'Opened the directions menu', call: 'Tapped a phone number',
+      text: 'Tapped to send a text', email: 'Tapped an email link', brochure: 'Opened the leasing brochure',
+      review_menu: 'Opened the review menu', review: 'Picked a place to leave a review', order_online: 'Went to order online',
+      social: 'Went to social media', outside_link: 'Went to another website', page_link: 'Links between pages',
+      jump_link: 'Jumped to a part of the same page', file: 'Opened a file', menu_button: 'Opened the phone menu',
+      menu_closed: 'Closed a menu without picking', button: 'Other buttons' };
+    var where = function (r, withPage) { return [withPage ? r.p : (KIND[r.t] || r.t), r.a, r.l, r.m].filter(Boolean).join('  \u00b7  '); };
+    var pg = rowsIn(F.pages, p), sr = rowsIn(F.src, p), ck = rowsIn(F.clicks, p), ld = rowsIn(F.leads, p), gs = rowsIn(F.gsc, p), gq = rowsIn(F.gq, p), gp = rowsIn(F.gp, p);
+    if (ga.length || pg.length || sr.length) {
+      var nodes = [];
+      if (ga.length) nodes.push(table({ headers: ['On the website', span(ga[0].s || ga[0].e, ga[ga.length - 1].e)], rows: [['Visitors', n0(sum(ga, 'u'))], ['Page views', n0(sum(ga, 'pv'))]] }));
+      if (pg.length) { nodes.push(el('p', 'note', 'Pages people looked at'));
+        nodes = nodes.concat(drill(['Page', 'Views'], top(group(pg, function (r) { return r.p; }, ['pv']), 'pv').map(function (x) { return { cells: [x.k, n0(x.pv)] }; }), 12)); }
+      if (sr.length) { nodes.push(el('p', 'note', 'Where the visits came from'));
+        nodes = nodes.concat(drill(['Source', 'Visits'], top(group(sr, function (r) { return r.c; }, ['n']), 'n').map(function (x) { return { cells: [x.k, n0(x.n)] }; }))); }
+      out.push(card('Website visitors', nodes));
+    }
+    if (ld.length || ck.length) {
+      var tapNodes = [];
+      var leadKids = top(group(ld, function (r) { return [r.p, r.l].filter(Boolean).join('  \u00b7  '); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; });
+      tapNodes.push(el('p', 'note', 'Leasing leads: a tap to call, text or email about leasing. Google Ads counts these too.'));
+      tapNodes = tapNodes.concat(drill(['Leads', 'Times'], [{ cells: ['Leasing leads', n0(sum(ld, 'n'))], kids: leadKids }]));
+      if (ck.length) {
+        var kinds = top(group(ck, function (r) { return r.t; }, ['n']), 'n').map(function (x) {
+          var mine = ck.filter(function (r) { return r.t === x.k; });
+          return { cells: [KIND[x.k] || x.k, n0(x.n)], kids: top(group(mine, function (r) { return where(r, true); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; }) };
+        });
+        var byPage = top(group(ck, function (r) { return r.p || ''; }, ['n']), 'n').map(function (x) {
+          var mine = ck.filter(function (r) { return (r.p || '') === x.k; });
+          return { cells: [x.k, n0(x.n)], kids: top(group(mine, function (r) { return where(r, false); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; }) };
+        });
+        tapNodes.push(el('p', 'note', 'Every tap, by what it was. Tap a row to see the page, the part of the page and the button.'));
+        tapNodes = tapNodes.concat(drill(['What they did', 'Times'], kinds));
+        tapNodes.push(el('p', 'note', 'The same taps, by page'));
+        tapNodes = tapNodes.concat(drill(['Page', 'Taps'], byPage, 12));
+      }
+      out.push(card('What people tapped', tapNodes));
+    } else if (p.to >= TAPS_SINCE) {
+      out.push(card('What people tapped', [el('p', 'empty', 'Nothing to show for these dates yet. The website started counting taps on the evening of December 7, 2026: every button and link, by page, plus leasing leads. The numbers arrive with each daily check.')]));
+    }
+    if (gs.length || gq.length || gp.length) {
+      var nodes2 = [], imp = sum(gs, 'i');
+      if (gs.length) nodes2.push(table({ headers: ['In Google search', span(gs[0].s || gs[0].e, gs[gs.length - 1].e)], rows: [
+        ['Times shown in results', n0(imp)], ['Clicks to the website', n0(sum(gs, 'c'))],
+        ['Average position', imp ? (gs.reduce(function (t, r) { return t + r.pos * r.i; }, 0) / imp).toFixed(1) : '']] }));
+      if (gq.length) { nodes2.push(el('p', 'note', 'What people searched. Google hides rare searches, so this list adds up to less than the total.'));
+        nodes2 = nodes2.concat(drill(['Search', 'Shown', 'Clicks'], top(group(gq, function (r) { return r.q; }, ['i', 'c']), 'i').map(function (x) { return { cells: [x.k, n0(x.i), n0(x.c)] }; }), 15)); }
+      if (gp.length) { nodes2.push(el('p', 'note', 'Which pages showed up. A search that showed two of our pages counts once for each, so this list adds up to more than the total.'));
+        nodes2 = nodes2.concat(drill(['Page', 'Shown', 'Clicks'], top(group(gp, function (r) { return r.p; }, ['i', 'c']), 'i').map(function (x) { return { cells: [x.k, n0(x.i), n0(x.c)] }; }), 12)); }
+      out.push(card('Google search', nodes2));
+    }
     // Day by day
     var days = {}, note = function (r) { return r.s ? span(r.s, r.e) : (r.p || ''); };
     var day = function (e) { return days[e] || (days[e] = { e: e }); };
@@ -347,9 +494,34 @@ table.hist td:first-child { white-space: nowrap; }
     $('from').value = p.from; $('to').value = p.to;
     var cards = $('cards'); cards.textContent = '';
     periodCards(p).forEach(function (c) { cards.appendChild(c); });
-    cards.appendChild(el('p', 'latest', 'From the latest report, ' + D.date));
+    cards.appendChild(el('p', 'latest', 'From the latest report, ' + D.date + (D.missed ? '. One update could not be read, so a day may be missing.' : '')));
     if (D.summary && D.summary.length) cards.appendChild(card('In short', [block({ type: 'ul', items: D.summary })]));
-    (D.sections || []).forEach(function (s) { cards.appendChild(card(s.title, s.blocks.map(block))); });
+    var have = {}; Array.prototype.forEach.call(cards.querySelectorAll('.card h2'), function (h) { have[h.textContent] = 1; });
+    (D.sections || []).forEach(function (s) { if (!have[s.title]) cards.appendChild(card(s.title, s.blocks.map(block))); });
+    if (D.videos && D.videos.length) cards.appendChild(videoCard());
+  }
+  /* Videos in progress: each file is encrypted like the numbers and opened with the same key. */
+  function videoCard() {
+    var list = el('div', 'vids'), box = el('div', 'vplayer'), v = el('video'), msg = el('p', 'note', 'Tap a video to watch the current cut.'), urls = {};
+    v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); box.appendChild(v); box.hidden = true;
+    D.videos.forEach(function (x) {
+      var b = el('button', 'vbtn'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.appendChild(document.createTextNode('Video ' + x.n + ': ' + x.title)); b.appendChild(el('small', '', 'about ' + x.secs + ' seconds'));
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(list.children, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        msg.textContent = 'Loading\u2026';
+        (urls[x.file] || (urls[x.file] = fetch(VIDEOS + x.file + '.bin').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
+          return crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt']).then(function (key) {
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, key, new Uint8Array(buf, 12));
+          });
+        }).then(function (mp4) { return URL.createObjectURL(new Blob([mp4], { type: 'video/mp4' })); }))).then(function (u) {
+          box.hidden = false; v.src = u; msg.textContent = 'First cut: your hook, building clips, subtitles and music. The voiceover comes next.';
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        }, function () { urls[x.file] = null; msg.textContent = 'That video could not be loaded. Try again in a moment.'; });
+      });
+      list.appendChild(b);
+    });
+    return card('Videos in progress', [list, box, msg]);
   }
   function menu(open) { $('pmenu').hidden = !open; $('pbtn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) $('rmsg').textContent = ''; }
   function draw(d) {
@@ -401,7 +573,9 @@ table.hist td:first-child { white-space: nowrap; }
     getBlob().then(function (b) { blob = b; return keyFromPin(pin, b); }).then(function (raw) {
       return decrypt(raw, blob).then(function (d) { remember(raw); $('pin').value = ''; say(''); draw(d); });
     }).catch(function (e) {
-      if (e && e.message === 'nodata' || e instanceof TypeError || e instanceof SyntaxError) {
+      if (e && e.message === 'old') {
+        say('This browser is too old to open the page. Update it, or try Chrome or Safari.');
+      } else if (e && e.message === 'nodata' || e instanceof TypeError || e instanceof SyntaxError) {
         say('The numbers could not be loaded. Check the connection and try again.');
       } else {
         say('That PIN did not work.');
@@ -423,9 +597,12 @@ table.hist td:first-child { white-space: nowrap; }
       var p = b.updated.split('-'), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1];
       $('stamp').textContent = 'Last updated ' + mo + ' ' + (+p[2]) + ', ' + p[0];
     }
-    if (b.len) $('pin').addEventListener('input', function () { if ($('pin').value.trim().length === b.len) tryPin(); });
+    if (b.len) {
+      $('pin').addEventListener('input', function () { if ($('pin').value.trim().length === b.len) tryPin(); });
+      if ($('pin').value.trim().length === b.len) tryPin();          /* typed before the data arrived */
+    }
     var raw = recall();
-    if (raw) decrypt(raw, b).then(draw).catch(forget);
+    if (raw) decrypt(raw, b).then(draw).catch(function () { forget(); });
   }).catch(function () { say('The numbers could not be loaded. Check the connection and try again.'); });
 })();
 </script>

@@ -1,4 +1,4 @@
-/* YALE — shared behaviour. Small on purpose: nav toggle, shrinking header, footer year. */
+/* YALE — shared behaviour. Small on purpose: nav toggle, shrinking header, directions and review menus, tap counting, footer year. */
 (function () {
   "use strict";
 
@@ -231,6 +231,104 @@
     e.preventDefault();
     openRev(t);
   });
+
+  // What people tap. One small event per tap on a link or button goes to
+  // Google Analytics: the kind of tap, its label, and the part of the page it
+  // sits in (Google Analytics adds the page itself). Phone numbers and email
+  // addresses are never sent, only who they belong to. The taps that matter
+  // most also go out under their own names so they can be counted on their
+  // own: generate_lead (a tap to call, text or email about leasing),
+  // get_directions, call_click, review_click and brochure_open.
+  // src/privacy.html tells visitors about this. Change the two together.
+  var LEASE_TEL = "15059489171", MAIN_TEL = "15052260002";
+  var TENANT_TEL = { "15052472503": "Perico's", "15055277100": "Paleter\u00eda Cuauht\u00e9moc", "15052266068": "FMV Brewing" };
+  var LEASING_PAGE = /(^|\/)lease(\/|\.html|$)|space/.test(location.pathname);
+  var tidy = function (s, n) {
+    return String(s || "").replace(/[←-⇿›»]/g, "").replace(/\s+/g, " ").trim().slice(0, n || 60);
+  };
+  var headingNear = function (el) {
+    var box = el.closest("article, li, .card, section");
+    while (box) {
+      var h = box.querySelector("h1, h2, h3, h4");
+      if (h) return tidy(h.textContent, 40);
+      box = box.parentElement ? box.parentElement.closest("article, li, .card, section") : null;
+    }
+    return "";
+  };
+  var areaOf = function (el) {
+    if (!el || !el.closest) return "page body";
+    if (el.closest(".site-nav")) return "menu bar";
+    if (el.closest(".site-header")) return "top bar";
+    if (el.closest(".site-footer")) return "footer";
+    if (el.closest(".hero, .page-hero")) return "main banner";
+    if (el.closest(".lease-strip")) return "leasing strip";
+    return headingNear(el) || "page body";
+  };
+  var track = function (name, p) {
+    try { if (typeof window.gtag === "function") window.gtag("event", name, p); } catch (err) {}
+  };
+
+  document.addEventListener("click", function (e) {
+    if (e.button !== 0 || !e.target.closest) return;
+    var el = e.target.closest("a, button, [data-reviews]");
+    if (!el) return;
+    var href = el.getAttribute("href") || "";
+    var p = {
+      click_type: "button",
+      click_label: tidy(el.getAttribute("aria-label") || el.textContent),
+      click_area: areaOf(el)
+    };
+    var also = "", num, u, lease;
+
+    if (el.matches(".dir-sheet__cancel")) {
+      p.click_type = "menu_closed";
+      p.click_area = el.closest(".rev-sheet") ? "review menu" : "directions menu";
+    } else if (el.matches(".dir-sheet__opt") && el.closest(".rev-sheet")) {
+      p.click_type = "review";
+      p.click_method = tidy(el.textContent).split(" ")[0];
+      p.click_area = areaOf(revTrigger);
+      also = "review_click";
+    } else if (el.matches(".dir-sheet__opt")) {
+      p.click_type = "directions";
+      p.click_method = el.getAttribute("data-app") || "";
+      p.click_label = tidy(sheet && sheet.querySelector(".dir-sheet__title").textContent) || "Yale Landing";
+      p.click_area = areaOf(lastTrigger);
+      also = "get_directions";
+    } else if (el.hasAttribute("data-reviews")) {
+      p.click_type = "review_menu";
+    } else if (/^(tel|sms):/i.test(href)) {
+      num = href.replace(/\D/g, "");
+      p.click_type = /^sms:/i.test(href) ? "text" : "call";
+      p.click_label = num === LEASE_TEL ? "Leasing contact" : num === MAIN_TEL ? "Main line" : (TENANT_TEL[num] || headingNear(el) || "Tenant");
+      also = (num === LEASE_TEL || (LEASING_PAGE && num === MAIN_TEL)) ? "generate_lead" : "call_click";
+    } else if (/^mailto:/i.test(href)) {
+      lease = /coeandpeterson/i.test(href);
+      p.click_type = "email";
+      p.click_label = lease ? "Leasing contact" : (headingNear(el) || "Tenant");
+      if (lease || LEASING_PAGE) also = "generate_lead";
+    } else if (/google\.[a-z.]+\/maps|maps\.apple\.com|waze\.com/i.test(href)) {
+      p.click_type = "directions_menu";
+    } else if (/leasing-brochure/i.test(href)) {
+      p.click_type = "brochure";
+      also = "brochure_open";
+    } else if (el.tagName === "A" && href) {
+      try { u = new URL(el.href, location.href); } catch (err) {}
+      if (u && u.host !== location.host) {
+        p.click_type = /grubhub|order\.online|doordash|ubereats|toasttab/i.test(u.host) ? "order_online"
+          : /instagram|tiktok|facebook|twitter|(^|\.)x\.com/i.test(u.host) ? "social" : "outside_link";
+        p.link_url = (u.host + u.pathname).slice(0, 100);
+      } else if (u) {
+        p.click_type = (u.pathname === location.pathname && u.hash) ? "jump_link"
+          : /\.pdf$/i.test(u.pathname) ? "file" : "page_link";
+        p.link_url = (u.pathname + u.hash).slice(0, 100);
+      }
+    } else if (el.matches(".nav-toggle")) {
+      p.click_type = "menu_button";
+    }
+
+    track("site_click", p);
+    if (also) track(also, p);
+  }, true);
 
   // Footer year
   document.querySelectorAll("[data-year]").forEach(function (el) {

@@ -167,6 +167,71 @@
     openSheet(a);
   });
 
+  // "Leave a review" chooser (home page): one button, three places to leave
+  // it. Same sheet as the directions chooser. Without JS the button goes
+  // straight to the Google review box.
+  var REVIEW_LINKS = [
+    ["Google review", "https://g.page/r/Cah1nrSxJyJ2EBM/review"],
+    ["Apple review", "https://maps.apple.com/place?place-id=ID4504E19B58B2521"],
+    ["Yelp review", "https://www.yelp.com/writeareview/biz/lWxITJ22WFNme1Yuj4XdXQ"]
+  ];
+  var revSheet, revTrigger;
+
+  var closeRev = function () {
+    if (!revSheet || revSheet.hidden) return;
+    revSheet.classList.remove("is-open");
+    document.documentElement.classList.remove("dir-open");
+    setTimeout(function () { revSheet.hidden = true; }, 180);
+    if (revTrigger) revTrigger.focus({ preventScroll: true });
+  };
+
+  var openRev = function (trigger) {
+    if (!revSheet) {
+      revSheet = document.createElement("div");
+      revSheet.className = "dir-sheet rev-sheet";
+      revSheet.hidden = true;
+      revSheet.innerHTML =
+        '<div class="dir-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="rev-sheet-title">' +
+          '<p class="dir-sheet__kicker">Leave a review</p>' +
+          '<h2 class="dir-sheet__title" id="rev-sheet-title">Yale Landing</h2>' +
+          '<p class="dir-sheet__addr">Been here? Pick one. It takes about a minute.</p>' +
+          '<div class="dir-sheet__opts">' +
+            REVIEW_LINKS.map(function (r) {
+              return '<a class="dir-sheet__opt" href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] +
+                     '<span aria-hidden="true">&rarr;</span></a>';
+            }).join("") +
+          '</div>' +
+          '<button type="button" class="dir-sheet__cancel">Cancel</button>' +
+        '</div>';
+      document.body.appendChild(revSheet);
+      revSheet.addEventListener("click", function (e) {
+        if (e.target === revSheet || e.target.closest(".dir-sheet__cancel")) closeRev();
+        else if (e.target.closest(".dir-sheet__opt")) setTimeout(closeRev, 50);
+      });
+      revSheet.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.preventDefault(); closeRev(); return; }
+        if (e.key !== "Tab") return;
+        var f = revSheet.querySelectorAll("a, button");
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+    }
+    revTrigger = trigger;
+    revSheet.hidden = false;
+    document.documentElement.classList.add("dir-open");
+    requestAnimationFrame(function () { revSheet.classList.add("is-open"); });
+    revSheet.querySelector(".dir-sheet__opt").focus({ preventScroll: true });
+  };
+
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = e.target.closest && e.target.closest("[data-reviews]");
+    if (!t) return;
+    e.preventDefault();
+    openRev(t);
+  });
+
   // Footer year
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = new Date().getFullYear();

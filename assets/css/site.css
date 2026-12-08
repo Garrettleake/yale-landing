@@ -1055,6 +1055,10 @@ a.card:hover .card__media img { transform: scale(1.03); }
 }
 .dir-sheet__cancel:hover, .dir-sheet__cancel:focus-visible { color: var(--black); }
 html.dir-open { overflow: hidden; }
+
+/* ---------- Leave a review (home page hero button; the chooser reuses .dir-sheet) ---------- */
+.btn--stars { gap: .6rem; }
+.btn--stars .stars { flex: none; fill: var(--brass); }
 @media (max-width: 600px) {
   .dir-sheet { align-items: flex-end; padding: 0; }
   .dir-sheet__panel {

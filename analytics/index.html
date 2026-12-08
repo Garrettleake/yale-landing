@@ -96,6 +96,38 @@ td small { display: block; font-size: .74rem; color: var(--gray-lt); white-space
 table.kv td:first-child { width: 36%; color: var(--gray); font-weight: 600; font-size: .88rem; }
 .foot { margin: 18px 0 0; font-size: .82rem; color: var(--gray); }
 table.hist td:first-child { white-space: nowrap; }
+.latest { margin: 26px 0 12px; font-family: var(--display); font-weight: 800; font-size: .8rem; letter-spacing: .1em;
+          text-transform: uppercase; color: var(--gray); }
+.empty { color: var(--gray); margin: 0 0 6px; }
+
+/* ---------- period picker ---------- */
+.period { display: flex; align-items: stretch; gap: 6px; margin: 0 0 14px; position: relative; max-width: 460px; }
+.step { flex: none; width: 44px; font: 700 1.3rem/1 var(--display); color: var(--navy); background: var(--white);
+        border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.step:hover:not(:disabled) { border-color: var(--navy); }
+.step:disabled { opacity: .35; cursor: default; }
+#pbtn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;
+        font: 700 1rem var(--display); color: var(--navy); background: var(--white); border: 1px solid var(--navy);
+        border-radius: 6px; cursor: pointer; text-align: left; }
+#pbtn .car { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--navy); border-bottom: 2px solid var(--navy);
+             transform: translateY(-3px) rotate(45deg); }
+#pbtn:focus-visible, .step:focus-visible, .mi:focus-visible, #apply:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+#pmenu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; background: var(--white);
+         border: 1px solid var(--navy); border-radius: 6px; box-shadow: 0 14px 40px rgba(5,16,31,.22); padding: 8px; }
+.mhead { padding: 8px 8px 4px; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); }
+.mi { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 8px;
+      font: 600 .98rem var(--sans); color: var(--navy); background: none; border: 0; border-radius: 4px; cursor: pointer; text-align: left; }
+.mi:hover { background: var(--peach); }
+.mi[aria-current="true"] { background: var(--navy); color: var(--white); }
+.mi small { font-size: .76rem; font-weight: 500; color: var(--gray-lt); }
+.mi[aria-current="true"] small { color: #C9D2E0; }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 8px 8px; }
+.range label { font-size: .74rem; font-weight: 600; color: var(--gray); }
+.range input { display: block; width: 100%; margin-top: 3px; padding: 9px 8px; font: 500 .95rem var(--sans); color: var(--navy);
+               background: var(--peach); border: 1px solid var(--line); border-radius: 4px; }
+#apply { grid-column: 1 / -1; padding: 11px; font: 700 .95rem var(--sans); color: var(--white); background: var(--navy);
+         border: 0; border-radius: 6px; cursor: pointer; }
+#rmsg { grid-column: 1 / -1; margin: 0; font-size: .82rem; font-weight: 600; color: var(--red); }
 @media (max-width: 600px) {
   .card { padding: 14px 12px 10px; }
   table { font-size: .82rem; }
@@ -130,9 +162,25 @@ table.hist td:first-child { white-space: nowrap; }
   <main class="page">
     <h1>Marketing numbers</h1>
     <p class="meta" id="meta"></p>
+    <div class="period">
+      <button class="step" id="prev" type="button" aria-label="Previous month">&lsaquo;</button>
+      <button id="pbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pmenu"><span id="plabel"></span><span class="car" aria-hidden="true"></span></button>
+      <button class="step" id="next" type="button" aria-label="Next month">&rsaquo;</button>
+      <div id="pmenu" hidden>
+        <div class="mhead">Month</div>
+        <div id="months"></div>
+        <div class="mhead">Pick your own dates</div>
+        <div class="range">
+          <label>From <input type="date" id="from"></label>
+          <label>To <input type="date" id="to"></label>
+          <button id="apply" type="button">Show these dates</button>
+          <p id="rmsg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
     <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
     <div id="cards"></div>
-    <p class="foot">These are the same numbers as the daily report. The page refreshes after each daily check; Google posts its listing numbers a few days late.</p>
+    <p class="foot">These are the same numbers as the daily report. The page refreshes after each daily check. Google posts its listing numbers a few days late, and a few early rows cover several days; those are counted on their last day.</p>
   </main>
 </div>
 
@@ -204,38 +252,143 @@ table.hist td:first-child { white-space: nowrap; }
     var c = el('section', 'card'); c.appendChild(el('h2', '', title));
     nodes.forEach(function (n) { c.appendChild(n); }); return c;
   }
-  function historyTable(rows) {
-    var wrap = el('div', 'scroll'), t = el('table', 'hist'), hr = el('tr');
-    ['Report', 'Emails sent', 'Ad spend', 'Profile views', 'Directions'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
-    var th = el('thead'); th.appendChild(hr); t.appendChild(th);
-    var tb = el('tbody');
-    rows.forEach(function (r) {
-      var tr = el('tr'); tr.appendChild(el('td', '', r.date));
-      [['emails'], ['spend'], ['views', 'views_note'], ['directions', 'directions_note']].forEach(function (k) {
-        var td = el('td', 'r', r[k[0]] || '');
-        if (k[1] && r[k[1]]) td.appendChild(el('small', '', r[k[1]]));
-        tr.appendChild(td);
-      });
-      tb.appendChild(tr);
-    });
-    t.appendChild(tb); wrap.appendChild(t); return wrap;
+  /* ---------- periods: any month, everything, or two dates ---------- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var D = null, cur = null;
+  function n0(x) { return Math.round(x).toLocaleString('en-US'); }
+  function usd(x) { return '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function md(iso) { return MON[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10)); }
+  function span(a, b) {
+    if (a === b) return md(a);
+    return a.slice(0, 7) === b.slice(0, 7) ? md(a) + ' to ' + (+b.slice(8, 10)) : md(a) + ' to ' + md(b);
   }
-  function draw(d) {
-    $('meta').textContent = 'Updated ' + d.date + (d.checked ? ', checked ' + d.checked : '');
+  function monthEnd(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7); return m + '-' + ('0' + new Date(y, k, 0).getDate()).slice(-2); }
+  function months() {
+    var out = [], y = +D.first.slice(0, 4), k = +D.first.slice(5, 7), last = D.day.slice(0, 7);
+    for (;;) { var m = y + '-' + ('0' + k).slice(-2); out.push(m); if (m >= last) break; k++; if (k > 12) { k = 1; y++; } }
+    return out.reverse();
+  }
+  function monthPeriod(m) {
+    var to = monthEnd(m); if (to > D.day) to = D.day;
+    var from = m + '-01'; if (from < D.first) from = D.first;
+    return { mode: 'month', m: m, from: from, to: to, label: MONTH[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) };
+  }
+  function rowsIn(list, p) { return (list || []).filter(function (r) { return r.e >= p.from && r.e <= p.to; }); }
+  function sum(rows, k) { return rows.reduce(function (t, r) { return t + (r[k] || 0); }, 0); }
+
+  function periodCards(p) {
+    var F = D.facts, em = rowsIn(F.emails, p), ads = rowsIn(F.ads, p), gb = rowsIn(F.gbp, p), ga = rowsIn(F.ga, p);
+    var cost = sum(ads, 'x'), clicks = sum(ads, 'k'), shown = sum(ads, 'i');
+    var through = gb.length ? gb[gb.length - 1].e : null;
     var tiles = $('tiles'); tiles.textContent = '';
-    (d.kpis || []).forEach(function (k) {
-      var t = el('div', 'tile'); t.appendChild(el('div', 'lab', k.label)); t.appendChild(el('div', 'val', k.value));
-      if (k.sub) t.appendChild(el('div', 'sub', k.sub)); tiles.appendChild(t);
+    [['Emails sent', n0(sum(em, 'n')), span(p.from, p.to)],
+     ['Ad spend', usd(cost), n0(clicks) + (clicks === 1 ? ' click, shown ' : ' clicks, shown ') + n0(shown) + ' times'],
+     ['Profile views', n0(sum(gb, 'v')), through ? 'Google, posted through ' + md(through) : 'Google has not posted these days yet'],
+     ['Directions', n0(sum(gb, 'd')), n0(sum(gb, 'w')) + ' website clicks, ' + n0(sum(gb, 'c')) + ' calls']
+    ].forEach(function (k) {
+      var t = el('div', 'tile'); t.appendChild(el('div', 'lab', k[0])); t.appendChild(el('div', 'val', k[1])); t.appendChild(el('div', 'sub', k[2])); tiles.appendChild(t);
     });
+
+    var out = [];
+    // Google Ads by campaign
+    var by = {}, order = [];
+    ads.forEach(function (r) { if (!by[r.c]) { by[r.c] = { i: 0, k: 0, x: 0 }; order.push(r.c); } by[r.c].i += r.i; by[r.c].k += r.k; by[r.c].x += r.x; });
+    if (order.length) {
+      var rows = order.map(function (c) { var v = by[c]; return [c, n0(v.i), n0(v.k), usd(v.x), v.k ? usd(v.x / v.k) : '']; });
+      rows.push(['All campaigns', n0(shown), n0(clicks), usd(cost), clicks ? usd(cost / clicks) : '']);
+      var part = ads.filter(function (r) { return r.p; });
+      var nodes = [table({ headers: ['Campaign', 'Times shown', 'Clicks', 'Cost', 'Avg click'], rows: rows, total_last: true })];
+      if (part.length) nodes.push(el('p', 'note', md(part[part.length - 1].e) + ' is counted ' + part[part.length - 1].p + '; the next check fills in the rest of that day.'));
+      out.push(card('Google Ads', nodes));
+    } else out.push(card('Google Ads', [el('p', 'empty', 'No ad activity recorded in these dates.')]));
+    // Google listing
+    out.push(card('Google Business Profile', gb.length ? [
+      table({ headers: ['On Google', span(gb[0].s || gb[0].e, through)], rows: [
+        ['Profile views', n0(sum(gb, 'v'))], ['Website clicks', n0(sum(gb, 'w'))], ['Direction requests', n0(sum(gb, 'd'))], ['Calls', n0(sum(gb, 'c'))]] })
+    ] : [el('p', 'empty', 'Google has not posted numbers for these dates yet.')]));
+    // Website visitors (Google Analytics), once there are rows
+    if (ga.length) out.push(card('Website visitors', [table({ headers: ['On the website', span(ga[0].s || ga[0].e, ga[ga.length - 1].e)],
+      rows: [['Visitors', n0(sum(ga, 'u'))], ['Page views', n0(sum(ga, 'pv'))]] })]));
+    // Day by day
+    var days = {}, note = function (r) { return r.s ? span(r.s, r.e) : (r.p || ''); };
+    var day = function (e) { return days[e] || (days[e] = { e: e }); };
+    em.forEach(function (r) { var d = day(r.e); d.n = (d.n || 0) + r.n; if (r.s) d.nn = note(r); });
+    ads.forEach(function (r) { var d = day(r.e); d.x = (d.x || 0) + r.x; if (note(r)) d.xn = note(r); });
+    gb.forEach(function (r) { var d = day(r.e); d.v = r.v; d.d = r.d; if (r.s) d.vn = note(r); });
+    var keys = Object.keys(days).sort().reverse();
+    if (keys.length) {
+      var wrap = el('div', 'scroll'), t = el('table', 'hist'), hr = el('tr');
+      ['Day', 'Emails sent', 'Ad spend', 'Profile views', 'Directions'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
+      var tb = el('tbody');
+      keys.forEach(function (e) {
+        var d = days[e], tr = el('tr'); tr.appendChild(el('td', '', md(e)));
+        [[d.n == null ? '' : n0(d.n), d.nn], [d.x == null ? '' : usd(d.x), d.xn], [d.v == null ? '' : n0(d.v), d.vn], [d.d == null ? '' : n0(d.d), d.vn]].forEach(function (c) {
+          var td = el('td', 'r', c[0]); if (c[0] !== '' && c[1]) td.appendChild(el('small', '', c[1])); tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t);
+      out.push(card('Day by day', [wrap, el('p', 'note', 'Each row is what was added that day. A blank means nothing was posted for that day.')]));
+    }
+    return out;
+  }
+
+  function show(p) {
+    cur = p;
+    $('plabel').textContent = p.label;
+    var ms = months(), i = p.mode === 'month' ? ms.indexOf(p.m) : -1;
+    $('prev').disabled = p.mode === 'month' ? i >= ms.length - 1 : false;
+    $('next').disabled = p.mode === 'month' ? i <= 0 : true;
+    Array.prototype.forEach.call(document.querySelectorAll('.mi'), function (b) {
+      b.setAttribute('aria-current', (p.mode === 'month' && b.dataset.m === p.m) || (p.mode === 'all' && b.dataset.m === 'all') ? 'true' : 'false');
+    });
+    $('from').value = p.from; $('to').value = p.to;
     var cards = $('cards'); cards.textContent = '';
-    if (d.summary && d.summary.length) cards.appendChild(card('In short', [block({ type: 'ul', items: d.summary })]));
-    (d.sections || []).forEach(function (s) { cards.appendChild(card(s.title, s.blocks.map(block))); });
-    if (d.history && d.history.length) cards.appendChild(card('Day by day', [
-      historyTable(d.history),
-      el('p', 'note', 'Emails sent is the running total since Nov 3. Ad spend, profile views and directions are month to date, so they start over each month.')
-    ]));
+    periodCards(p).forEach(function (c) { cards.appendChild(c); });
+    cards.appendChild(el('p', 'latest', 'From the latest report, ' + D.date));
+    if (D.summary && D.summary.length) cards.appendChild(card('In short', [block({ type: 'ul', items: D.summary })]));
+    (D.sections || []).forEach(function (s) { cards.appendChild(card(s.title, s.blocks.map(block))); });
+  }
+  function menu(open) { $('pmenu').hidden = !open; $('pbtn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) $('rmsg').textContent = ''; }
+  function draw(d) {
+    D = d;
+    $('meta').textContent = 'Updated ' + d.date + (d.checked ? ', checked ' + d.checked : '');
+    var box = $('months'), ms = months(); box.textContent = '';
+    ms.forEach(function (m, i) {
+      var b = el('button', 'mi'); b.type = 'button'; b.dataset.m = m; b.appendChild(el('span', '', MONTH[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4)));
+      if (i === 0) b.appendChild(el('small', '', 'this month')); box.appendChild(b);
+    });
+    var all = el('button', 'mi'); all.type = 'button'; all.dataset.m = 'all'; all.appendChild(el('span', '', 'Everything'));
+    all.appendChild(el('small', '', 'since ' + md(d.first))); box.appendChild(all);
+    ['from', 'to'].forEach(function (id) { $(id).min = d.first; $(id).max = d.day; });
+    show(monthPeriod(ms[0]));
     $('lock').hidden = true; $('dash').hidden = false; window.scrollTo(0, 0);
   }
+  $('pbtn').addEventListener('click', function () { menu($('pmenu').hidden); });
+  $('months').addEventListener('click', function (e) {
+    var b = e.target.closest('.mi'); if (!b) return;
+    show(b.dataset.m === 'all' ? { mode: 'all', from: D.first, to: D.day, label: 'Everything since ' + md(D.first) } : monthPeriod(b.dataset.m));
+    menu(false); $('pbtn').focus();
+  });
+  $('apply').addEventListener('click', function () {
+    var a = $('from').value, b = $('to').value;
+    if (!a || !b) { $('rmsg').textContent = 'Pick both dates.'; return; }
+    if (a > b) { var t = a; a = b; b = t; }
+    if (a < D.first) a = D.first; if (b > D.day) b = D.day;
+    if (a > b) { $('rmsg').textContent = 'Those dates are outside what has been recorded.'; return; }
+    show({ mode: 'custom', from: a, to: b, label: span(a, b) + ', ' + b.slice(0, 4) });
+    menu(false); $('pbtn').focus();
+  });
+  function stepMonth(dir) {
+    var ms = months(), i = cur.mode === 'month' ? ms.indexOf(cur.m) - dir : 0;   // list is newest first
+    if (i < 0 || i >= ms.length) return; show(monthPeriod(ms[i]));
+  }
+  $('prev').addEventListener('click', function () { stepMonth(-1); });
+  $('next').addEventListener('click', function () { stepMonth(1); });
+  document.addEventListener('click', function (e) { if (!$('pmenu').hidden && !e.target.closest('.period')) menu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('pmenu').hidden) { menu(false); $('pbtn').focus(); } });
 
   /* ---------- lock screen ---------- */
   var busy = false;

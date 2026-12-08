@@ -172,7 +172,7 @@
   // straight to the Google review box.
   var REVIEW_LINKS = [
     ["Google review", "https://g.page/r/Cah1nrSxJyJ2EBM/review"],
-    ["Apple review", "https://maps.apple.com/place?place-id=ID4504E19B58B2521"],
+    ["Apple review", "https://maps.apple.com/place?place-id=ID226433CBF5A189E"],
     ["Yelp review", "https://www.yelp.com/writeareview/biz/lWxITJ22WFNme1Yuj4XdXQ"]
   ];
   var revSheet, revTrigger;

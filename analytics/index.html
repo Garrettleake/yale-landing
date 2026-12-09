@@ -7,7 +7,7 @@
 <title>Analytics | Yale Landing</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Private page.">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#0B1B33">
 
 <link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
@@ -19,7 +19,8 @@
   (PBKDF2-SHA256), so a wrong PIN simply fails to open them.
 -->
 <style>
-:root{--bg:#0a0a0a;--card:#131313;--line:#262626;--mut:#8a8a8a;--txt:#f2f2f2;--up:#4ade80;--down:#f87171;--acc:#e7c873}
+/* Colors follow the website: the logo navy #0B1B33 as the page, a lighter navy for the cards, white type, brass for the one highlight. */
+:root{--bg:#0B1B33;--card:#11274A;--deep:#081529;--line:#27406A;--line2:#4A6AA3;--hover:#193463;--mut:#A6B3CB;--txt:#FFFFFF;--navy:#0B1B33;--up:#4ade80;--down:#FF8A96;--acc:#D2AC55}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}
 [hidden]{display:none !important}
@@ -30,9 +31,9 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-syst
 .gatebox{width:100%;max-width:340px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:34px 26px}
 .gatebox h1{font-size:1.15rem;margin:10px 0 4px}
 .gatebox p{color:var(--mut);margin:0 0 20px;font-size:.9rem}
-#pin{width:100%;font-size:1.6rem;letter-spacing:.5em;text-align:center;padding:12px 8px;background:#0d0d0d;color:var(--txt);border:1px solid var(--line);border-radius:4px;outline:none}
-#pin:focus{border-color:#555}
-#go{margin-top:14px;width:100%;padding:12px;border:0;border-radius:4px;background:var(--txt);color:#000;font-weight:700;font-size:.95rem;cursor:pointer}
+#pin{width:100%;font-size:1.6rem;letter-spacing:.5em;text-align:center;padding:12px 8px;background:var(--deep);color:var(--txt);border:1px solid var(--line);border-radius:4px;outline:none}
+#pin:focus{border-color:var(--line2)}
+#go{margin-top:14px;width:100%;padding:12px;border:0;border-radius:4px;background:var(--txt);color:var(--navy);font-weight:700;font-size:.95rem;cursor:pointer}
 #go:disabled{opacity:.5;cursor:default}
 #msg{min-height:1.3em;margin-top:12px;color:var(--down);font-size:.88rem}
 #stamp{margin:10px 0 0;font-size:.76rem;color:var(--mut)}
@@ -40,11 +41,11 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-syst
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
 header.top h1{font-size:1.3rem;margin:2px 0 0}
 .btn{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-size:.82rem;cursor:pointer;font-family:inherit}
-.btn:hover{border-color:#555}
-.btn.on{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600}
+.btn:hover{border-color:var(--line2)}
+.btn.on{background:var(--txt);color:var(--navy);border-color:var(--txt);font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-select option{background:#fff;color:#000}
-.bar select,.bar input[type=date]{background:#0d0d0d;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:.82rem;color-scheme:dark}
+select option{background:#fff;color:#0B1B33}
+.bar select,.bar input[type=date]{background:var(--deep);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:.82rem;color-scheme:dark}
 .rangeinfo{color:var(--mut);font-size:.84rem;margin:4px 0 18px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 14px 12px;min-width:0}
@@ -68,7 +69,7 @@ td.l,th.l{text-align:left}
 td.w{white-space:normal}
 th{font-weight:600;color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
 tr:last-child td{border-bottom:0}
-tfoot td{font-weight:700;border-top:1px solid #3a3a3a}
+tfoot td{font-weight:700;border-top:1px solid var(--line2)}
 td.none{text-align:left;color:var(--mut);white-space:normal}
 .scroll{max-height:420px;overflow:auto}
 .scroll thead th{position:sticky;top:0;background:var(--card);z-index:1}
@@ -76,27 +77,27 @@ td.none{text-align:left;color:var(--mut);white-space:normal}
 .chartbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
 svg text{fill:var(--mut);font-size:10px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .pill{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:6px;vertical-align:middle;font-weight:400}
-.pill.run{color:#000;background:var(--acc);border-color:var(--acc);font-weight:700}
+.pill.run{color:var(--navy);background:var(--acc);border-color:var(--acc);font-weight:700}
 .note{color:var(--mut);font-size:.8rem;margin-top:10px}
 ul.log{list-style:none;margin:0;padding:0}
 ul.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.86rem}
 ul.log li:last-child{border-bottom:0}
 ul.log b{display:inline-block;min-width:92px;color:var(--mut);font-weight:600}
 .click{cursor:pointer}
-tr.click:hover td,li.click:hover{background:#1b1b1b}
-.kpi.click:hover{border-color:#555}
+tr.click:hover td,li.click:hover{background:var(--hover)}
+.kpi.click:hover{border-color:var(--line2)}
 rect.bar.click:hover{fill:var(--acc)}
 rect.hit{fill:transparent}
-rect.hit:hover{fill:rgba(255,255,255,.06)}
+rect.hit:hover{fill:rgba(255,255,255,.07)}
 .hint{color:var(--mut);font-size:.72rem;margin-left:6px;font-weight:400}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
-.mbox{background:var(--card);border:1px solid #3a3a3a;border-radius:8px;width:100%;max-width:860px;padding:18px 18px 22px;position:relative}
+#modal{position:fixed;inset:0;background:rgba(4,11,24,.8);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.mbox{background:var(--card);border:1px solid var(--line2);border-radius:8px;width:100%;max-width:860px;padding:18px 18px 22px;position:relative}
 .mbox h2{font-size:1.1rem;margin:0 70px 4px 0}
 .mbox h3{font-size:.86rem;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .mbox .sub{color:var(--mut);font-size:.8rem;margin:0 0 8px}
 .mbox .x{position:absolute;top:10px;right:10px}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
-.mini div{background:#0d0d0d;border:1px solid var(--line);border-radius:5px;padding:9px 10px;min-width:0}
+.mini div{background:var(--deep);border:1px solid var(--line);border-radius:5px;padding:9px 10px;min-width:0}
 .mini b{display:block;font-size:1.1rem;margin-top:3px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 24px}
 .cols>div{min-width:0}
@@ -104,7 +105,7 @@ rect.hit:hover{fill:rgba(255,255,255,.06)}
 .vids{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 .vbtn{text-align:left}
 .vbtn small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
-.vbtn.on small{color:#333}
+.vbtn.on small{color:#3A4A66}
 .vplayer{margin:12px auto 0;width:min(100%,300px);aspect-ratio:9/16;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .vplayer video{width:100%;height:100%;display:block}
 footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
@@ -170,7 +171,7 @@ footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
 
   <section>
     <h2>Ad plan, phase by phase <span class="pill" id="roundpill"></span> <span class="hint">tap a phase to jump to its dates</span></h2>
-    <p class="sub">Where the ad money has been pointed since the ads began on Nov 3, 2026. Numbers are for every campaign during each phase.</p>
+    <p class="sub" id="roundsub">Where the ad money has been pointed since the ads began on Nov 3, 2026. Numbers are for every campaign during each phase.</p>
     <div class="xscroll"><table id="roundtbl"></table></div>
   </section>
 
@@ -533,10 +534,13 @@ function render(){
     const st = D.asof < r.start ? 'next' : (r.open || D.asof <= r.end ? 'run' : 'done');
     if (st === 'run') running = r;
     const a = st === 'next' ? null : agg(r.start, r.end);
-    return '<tr' + (st === 'next' ? '' : ' class="click" data-round="' + r.n + '"') + '><td><b>' + r.n + '.</b> ' + esc(r.name) + (st === 'run' ? '<span class="pill run">running</span>' : st === 'done' ? '<span class="pill">done</span>' : '<span class="pill">upcoming</span>') + '</td><td>' + short(r.start) + ' – ' + (r.open ? 'now' : short(r.end)) + '</td>' +
+    return '<tr' + (st === 'next' ? '' : ' class="click" data-round="' + r.n + '"') + '><td><b>' + r.n + '.</b> ' + esc(r.name) + (st === 'run' ? '<span class="pill run">running</span>' : st === 'done' ? '<span class="pill">done</span>' : '<span class="pill">upcoming</span>') + '</td><td>' + short(r.start) + ' – ' + (r.open ? 'now' : short(r.end) + (r.end.slice(0,4) !== D.asof.slice(0,4) ? ', ' + r.end.slice(0,4) : '')) + '</td>' +
       (a ? '<td>' + money(a.cost) + '</td><td>' + int(a.ac) + '</td><td>' + int(a.conv) + '</td><td>' + int(a.leads) + '</td>' : '<td>—</td><td>—</td><td>—</td><td>—</td>') + '</tr>';
   }).join('') : none(6, 'No phases saved.')) + '</tbody>';
-  $('#roundpill').textContent = running ? 'Phase ' + running.n + ' running' : 'between phases';
+  $('#roundpill').textContent = running ? 'Phase ' + running.n + ' of ' + D.rounds.length + ' running' : 'between phases';
+  const ahead = D.rounds.filter(r => D.asof < r.start), lastR = D.rounds[D.rounds.length - 1];
+  $('#roundsub').textContent = 'Where the ad money has been pointed since the ads began on Nov 3, 2026. Numbers are for every campaign during each phase.' +
+    (ahead.length && lastR ? ' Every phase from 4 on is leasing only. Each upcoming phase gives one kind of space new keywords, a new ad and new photos; the results get compared after ' + nice(lastR.end) + '.' : '');
   $('#roundpill').className = 'pill' + (running ? ' run' : '');
 
   // ad keywords and search terms (saved per month)
@@ -612,11 +616,11 @@ function drawChart(){
   const max = Math.max(1, ...pts.map(p => p[1]));
   const step = (W - L - 6)/n, bw = Math.max(2, Math.min(34, step*0.72));
   let g = '';
-  for (let i = 0; i <= 4; i++) { const y = T + (H-T-B)*(1 - i/4), v = max*i/4; g += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#222"/><text x="' + (L-6) + '" y="' + (y+3) + '" text-anchor="end">' + (M[0] === 'cost' ? '$' + (max < 8 ? v.toFixed(2) : v.toFixed(0)) : (max < 8 ? v.toFixed(1).replace('.0','') : Math.round(v).toLocaleString('en-US'))) + '</text>'; }
+  for (let i = 0; i <= 4; i++) { const y = T + (H-T-B)*(1 - i/4), v = max*i/4; g += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#223A63"/><text x="' + (L-6) + '" y="' + (y+3) + '" text-anchor="end">' + (M[0] === 'cost' ? '$' + (max < 8 ? v.toFixed(2) : v.toFixed(0)) : (max < 8 ? v.toFixed(1).replace('.0','') : Math.round(v).toLocaleString('en-US'))) + '</text>'; }
   const every = Math.ceil(n/12);
   pts.forEach((p,i) => { const h = (H-T-B)*(p[1]/max), x = L + i*step + (step-bw)/2, y = H - B - h;
     if (p[2]) g += '<rect x="' + (L + i*step).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (H-T-B) + '" class="hit click" data-day="' + p[2] + '"><title>' + esc(p[0]) + ': ' + M[3](p[1]) + '</title></rect>';
-    g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, p[1] ? 1 : 0).toFixed(1) + '" fill="#f2f2f2" rx="1" class="bar' + (p[2] ? ' click" data-day="' + p[2] : '') + '"><title>' + esc(p[0]) + ': ' + M[3](p[1]) + '</title></rect>';
+    g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, p[1] ? 1 : 0).toFixed(1) + '" fill="#E6EDF8" rx="1" class="bar' + (p[2] ? ' click" data-day="' + p[2] : '') + '"><title>' + esc(p[0]) + ': ' + M[3](p[1]) + '</title></rect>';
     if (i % every === 0) g += '<text x="' + (x + bw/2).toFixed(1) + '" y="' + (H-8) + '" text-anchor="middle">' + esc(p[0].replace('Week of ','')) + '</text>'; });
   $('#chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(M[1]) + ' by ' + (weekly ? 'week' : 'day') + '">' + g + '</svg>' +
     '<div class="note">' + esc(M[1]) + ', ' + (weekly ? 'by week' : 'by day') + '. Total in range: <b style="color:var(--txt)">' + M[3](pts.reduce((a,p) => a + p[1], 0)) + '</b>.' + (weekly ? '' : ' Tap a bar for that day.') + (LUMPY[M[0]] ? ' A few early numbers cover several days and sit on their last day.' : '') + '</div>';

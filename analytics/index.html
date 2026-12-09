@@ -4,606 +4,779 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Marketing numbers | Yale Landing</title>
+<title>Analytics | Yale Landing</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Private page.">
+<meta name="theme-color" content="#0a0a0a">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
 
 <!--
   Private numbers page. Not linked from the site, not in the sitemap, noindex.
-  The numbers live in /assets/data/analytics.json, encrypted (AES-256-GCM) with a
-  key made from the PIN (PBKDF2-SHA256). The PIN is not in this page or the repo;
-  a wrong PIN simply fails to decrypt. The daily check rewrites that one file.
+  This file holds no numbers and no PIN. The numbers sit, encrypted (AES-256-GCM), in a Google Sheet the
+  daily check writes to, with /assets/data/analytics.json as the fallback. The key is made from the PIN
+  (PBKDF2-SHA256), so a wrong PIN simply fails to open them.
 -->
 <style>
-:root {
-  --navy: #0B1B33; --ink: #05101F; --white: #FFFFFF; --tan: #EDE8E4; --peach: #F6F3F0;
-  --red: #C4162A; --green: #1B6B58; --brass: #B4903A; --gray: #5A6478; --gray-lt: #8B94A6; --line: #DFDAD5;
-  --sans: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display: "Archivo", "Inter", "Helvetica Neue", sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--navy);
-       background: var(--peach); -webkit-font-smoothing: antialiased; }
-[hidden] { display: none !important; }
-.wordmark { font-family: var(--display); font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
-            font-size: 1.05rem; color: var(--navy); text-decoration: none; }
-.wordmark span { color: var(--brass); }
-
-/* ---------- lock screen ---------- */
-#lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
-.gate { width: 100%; max-width: 380px; background: var(--white); border: 1px solid var(--line);
-        border-top: 4px solid var(--navy); border-radius: 6px; padding: 28px 24px 24px; text-align: center; }
-.gate h1 { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 14px 0 4px; }
-.gate p { margin: 0 0 18px; color: var(--gray); font-size: .95rem; }
-.gate label { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-              color: var(--gray); margin-bottom: 8px; }
-#pin { width: 100%; font: 700 1.9rem/1 var(--display); letter-spacing: .5em; text-indent: .5em; text-align: center;
-       padding: 14px 8px; color: var(--navy); background: var(--peach); border: 2px solid var(--line); border-radius: 6px; }
-#pin:focus { outline: none; border-color: var(--navy); background: var(--white); }
-#go { width: 100%; margin-top: 12px; padding: 13px 16px; font: 700 1rem var(--sans); color: var(--white);
-      background: var(--navy); border: 0; border-radius: 6px; cursor: pointer; }
-#go:hover { background: var(--ink); }
-#go:disabled { opacity: .6; cursor: default; }
-#go:focus-visible, .lockbtn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
-#msg { min-height: 1.5em; margin: 12px 0 0; font-size: .92rem; font-weight: 600; color: var(--red); }
-#msg.quiet { color: var(--gray); font-weight: 500; }
-.gate .stamp { margin: 14px 0 0; font-size: .8rem; color: var(--gray-lt); }
-.shake { animation: shake .3s; }
-@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
-
-/* ---------- dashboard ---------- */
-.bar { background: var(--white); border-bottom: 1px solid var(--line); }
-.bar div { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-.lockbtn { font: 600 .85rem var(--sans); color: var(--navy); background: var(--white); border: 1px solid var(--line);
-           border-radius: 999px; padding: 7px 14px; cursor: pointer; }
-.lockbtn:hover { border-color: var(--navy); }
-.page { max-width: 1040px; margin: 0 auto; padding: 22px 16px 48px; }
-.page h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.5vw, 2.2rem); line-height: 1.1; margin: 0 0 4px; }
-.meta { margin: 0 0 18px; color: var(--gray); font-size: .93rem; }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
-.tile { background: var(--navy); color: var(--white); border-radius: 6px; padding: 14px 14px 12px; min-width: 0; }
-.tile .lab { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C9D2E0; }
-.tile .val { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1.1;
-             margin: 4px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tile .sub { font-size: .82rem; color: #C9D2E0; line-height: 1.35; }
-.card { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 16px 16px 12px; margin-bottom: 14px; }
-.card h2 { font-family: var(--display); font-weight: 800; font-size: 1.08rem; line-height: 1.2; margin: 0 0 10px;
-           padding-bottom: 8px; border-bottom: 2px solid var(--brass); }
-.card p { margin: 0 0 10px; }
-.card p.note { font-size: .85rem; color: var(--gray); }
-.card ul { margin: 0 0 8px; padding-left: 20px; }
-.card li { margin: 0 0 7px; }
-.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px 6px; padding: 0 4px; }
-table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
-th { text-align: left; padding: 8px 10px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-     color: var(--gray); background: var(--peach); border-bottom: 2px solid var(--line); white-space: nowrap; }
-td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-td.r, th.r { text-align: right; }
-td.r { white-space: nowrap; }
-tr.total td { font-weight: 700; background: var(--peach); border-top: 2px solid var(--line); }
-td small { display: block; font-size: .74rem; color: var(--gray-lt); white-space: nowrap; }
-.up { color: var(--green); font-weight: 700; }
-.down { color: var(--red); font-weight: 700; }
-table.kv td:first-child { width: 36%; color: var(--gray); font-weight: 600; font-size: .88rem; }
-.foot { margin: 18px 0 0; font-size: .82rem; color: var(--gray); }
-table.hist td:first-child { white-space: nowrap; }
-tr.g { cursor: pointer; }
-tr.g td:first-child::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--brass); }
-tr.g.open td:first-child::before { content: "\25BE"; }
-tr.g:focus-visible { outline: 3px solid var(--brass); outline-offset: -3px; }
-tr.c td { background: var(--peach); font-size: .86em; color: var(--gray); }
-tr.c td:first-child { padding-left: 28px; overflow-wrap: anywhere; }
-.more { margin: 2px 0 8px; font: 600 .85rem var(--sans); color: var(--navy); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-.vids { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-bottom: 6px; }
-.vbtn { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); font: 600 .95rem var(--sans); color: var(--navy); cursor: pointer; }
-.vbtn small { display: block; font-weight: 500; font-size: .78rem; color: var(--gray); }
-.vbtn[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--brass); }
-.vbtn:focus-visible, .more:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
-.vplayer { margin: 12px auto 6px; width: min(100%, 300px); aspect-ratio: 9 / 16; background: var(--ink); border-radius: 8px; overflow: hidden; }
-.vplayer video { width: 100%; height: 100%; display: block; }
-.latest { margin: 26px 0 12px; font-family: var(--display); font-weight: 800; font-size: .8rem; letter-spacing: .1em;
-          text-transform: uppercase; color: var(--gray); }
-.empty { color: var(--gray); margin: 0 0 6px; }
-
-/* ---------- period picker ---------- */
-.period { display: flex; align-items: stretch; gap: 6px; margin: 0 0 14px; position: relative; max-width: 460px; }
-.step { flex: none; width: 44px; font: 700 1.3rem/1 var(--display); color: var(--navy); background: var(--white);
-        border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
-.step:hover:not(:disabled) { border-color: var(--navy); }
-.step:disabled { opacity: .35; cursor: default; }
-#pbtn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px;
-        font: 700 1rem var(--display); color: var(--navy); background: var(--white); border: 1px solid var(--navy);
-        border-radius: 6px; cursor: pointer; text-align: left; }
-#pbtn .car { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--navy); border-bottom: 2px solid var(--navy);
-             transform: translateY(-3px) rotate(45deg); }
-#pbtn:focus-visible, .step:focus-visible, .mi:focus-visible, #apply:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
-#pmenu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; background: var(--white);
-         border: 1px solid var(--navy); border-radius: 6px; box-shadow: 0 14px 40px rgba(5,16,31,.22); padding: 8px; }
-.mhead { padding: 8px 8px 4px; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); }
-.mi { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 8px;
-      font: 600 .98rem var(--sans); color: var(--navy); background: none; border: 0; border-radius: 4px; cursor: pointer; text-align: left; }
-.mi:hover { background: var(--peach); }
-.mi[aria-current="true"] { background: var(--navy); color: var(--white); }
-.mi small { font-size: .76rem; font-weight: 500; color: var(--gray-lt); }
-.mi[aria-current="true"] small { color: #C9D2E0; }
-.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 8px 8px; }
-.range label { font-size: .74rem; font-weight: 600; color: var(--gray); }
-.range input { display: block; width: 100%; margin-top: 3px; padding: 9px 8px; font: 500 .95rem var(--sans); color: var(--navy);
-               background: var(--peach); border: 1px solid var(--line); border-radius: 4px; }
-#apply { grid-column: 1 / -1; padding: 11px; font: 700 .95rem var(--sans); color: var(--white); background: var(--navy);
-         border: 0; border-radius: 6px; cursor: pointer; }
-#rmsg { grid-column: 1 / -1; margin: 0; font-size: .82rem; font-weight: 600; color: var(--red); }
-@media (max-width: 600px) {
-  .card { padding: 14px 12px 10px; }
-  table { font-size: .82rem; }
-  th, td { padding: 7px 5px; }
-  th { white-space: normal; font-size: .62rem; letter-spacing: .03em; vertical-align: bottom; }
-  td.r { white-space: normal; }
-  td small { white-space: normal; font-size: .68rem; }
-}
+:root{--bg:#0a0a0a;--card:#131313;--line:#262626;--mut:#8a8a8a;--txt:#f2f2f2;--up:#4ade80;--down:#f87171;--acc:#e7c873}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}
+[hidden]{display:none !important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;font-size:.68rem;color:var(--mut)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+/* PIN gate */
+#gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.gatebox{width:100%;max-width:340px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:34px 26px}
+.gatebox h1{font-size:1.15rem;margin:10px 0 4px}
+.gatebox p{color:var(--mut);margin:0 0 20px;font-size:.9rem}
+#pin{width:100%;font-size:1.6rem;letter-spacing:.5em;text-align:center;padding:12px 8px;background:#0d0d0d;color:var(--txt);border:1px solid var(--line);border-radius:4px;outline:none}
+#pin:focus{border-color:#555}
+#go{margin-top:14px;width:100%;padding:12px;border:0;border-radius:4px;background:var(--txt);color:#000;font-weight:700;font-size:.95rem;cursor:pointer}
+#go:disabled{opacity:.5;cursor:default}
+#msg{min-height:1.3em;margin-top:12px;color:var(--down);font-size:.88rem}
+#stamp{margin:10px 0 0;font-size:.76rem;color:var(--mut)}
+/* app */
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+header.top h1{font-size:1.3rem;margin:2px 0 0}
+.btn{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-size:.82rem;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:#555}
+.btn.on{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+select option{background:#fff;color:#000}
+.bar select,.bar input[type=date]{background:#0d0d0d;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:.82rem;color-scheme:dark}
+.rangeinfo{color:var(--mut);font-size:.84rem;margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 14px 12px;min-width:0}
+.kpi .v{font-size:1.55rem;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .d{font-size:.78rem;margin-top:3px;color:var(--mut)}
+.kpi .d b.up{color:var(--up)} .kpi .d b.down{color:var(--down)} .kpi .d b{font-weight:600}
+.kpi .h{font-size:.72rem;color:var(--mut);margin-top:6px;line-height:1.35}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px;min-width:0}
+section h2{font-size:1rem;margin:0 0 4px}
+section h3{font-size:.76rem;margin:16px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+section .sub{color:var(--mut);font-size:.8rem;margin:0 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two section{margin-bottom:0}
+.twowrap{margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;word-break:normal;overflow-wrap:break-word;min-width:190px}
+table.nar th:first-child,table.nar td:first-child{min-width:0;white-space:nowrap}
+table.rep th:first-child,table.rep td:first-child{min-width:0}
+td.l,th.l{text-align:left}
+td.w{white-space:normal}
+th{font-weight:600;color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:1px solid #3a3a3a}
+td.none{text-align:left;color:var(--mut);white-space:normal}
+.scroll{max-height:420px;overflow:auto}
+.scroll thead th{position:sticky;top:0;background:var(--card);z-index:1}
+.xscroll{overflow-x:auto}
+.chartbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+svg text{fill:var(--mut);font-size:10px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pill{display:inline-block;font-size:.68rem;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:6px;vertical-align:middle;font-weight:400}
+.pill.run{color:#000;background:var(--acc);border-color:var(--acc);font-weight:700}
+.note{color:var(--mut);font-size:.8rem;margin-top:10px}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+ul.log li:last-child{border-bottom:0}
+ul.log b{display:inline-block;min-width:92px;color:var(--mut);font-weight:600}
+.click{cursor:pointer}
+tr.click:hover td,li.click:hover{background:#1b1b1b}
+.kpi.click:hover{border-color:#555}
+rect.bar.click:hover{fill:var(--acc)}
+rect.hit{fill:transparent}
+rect.hit:hover{fill:rgba(255,255,255,.06)}
+.hint{color:var(--mut);font-size:.72rem;margin-left:6px;font-weight:400}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.mbox{background:var(--card);border:1px solid #3a3a3a;border-radius:8px;width:100%;max-width:860px;padding:18px 18px 22px;position:relative}
+.mbox h2{font-size:1.1rem;margin:0 70px 4px 0}
+.mbox h3{font-size:.86rem;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mbox .sub{color:var(--mut);font-size:.8rem;margin:0 0 8px}
+.mbox .x{position:absolute;top:10px;right:10px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.mini div{background:#0d0d0d;border:1px solid var(--line);border-radius:5px;padding:9px 10px;min-width:0}
+.mini b{display:block;font-size:1.1rem;margin-top:3px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 24px}
+.cols>div{min-width:0}
+.cols th{white-space:normal}
+.vids{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.vbtn{text-align:left}
+.vbtn small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
+.vbtn.on small{color:#333}
+.vplayer{margin:12px auto 0;width:min(100%,300px);aspect-ratio:9/16;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vplayer video{width:100%;height:100%;display:block}
+footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.two section{margin-bottom:16px}.twowrap{margin-bottom:0}}
+@media(max-width:600px){.mini{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.kpi .v{font-size:1.25rem}th,td{padding:6px 5px;font-size:.78rem}th:first-child,td:first-child{min-width:150px}table.nar th:first-child,table.nar td:first-child,table.rep th:first-child,table.rep td:first-child{min-width:0}}
 </style>
 </head>
 <body>
 
-<main id="lock">
-  <form class="gate" id="gate" autocomplete="off">
-    <span class="wordmark">Yale <span>Landing</span></span>
-    <h1>Marketing numbers</h1>
-    <p>This page is private.</p>
-    <label for="pin">Enter the PIN</label>
-    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-describedby="msg" autofocus>
-    <button id="go" type="submit">Open</button>
-    <p id="msg" role="status" aria-live="polite"></p>
-    <p class="stamp" id="stamp"></p>
+<div id="gate">
+  <form class="gatebox" id="gateform" autocomplete="off">
+    <div class="mono">Yale Landing</div>
+    <h1>Analytics</h1>
+    <p>Enter your PIN to continue.</p>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="PIN" autofocus>
+    <button id="go" type="submit">Unlock</button>
+    <div id="msg" role="alert"></div>
+    <div id="stamp"></div>
     <noscript><p>This page needs JavaScript turned on.</p></noscript>
   </form>
-</main>
-
-<div id="dash" hidden>
-  <header class="bar"><div>
-    <span class="wordmark">Yale <span>Landing</span></span>
-    <button class="lockbtn" id="relock" type="button">Lock</button>
-  </div></header>
-  <main class="page">
-    <h1>Marketing numbers</h1>
-    <p class="meta" id="meta"></p>
-    <div class="period">
-      <button class="step" id="prev" type="button" aria-label="Previous month">&lsaquo;</button>
-      <button id="pbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pmenu"><span id="plabel"></span><span class="car" aria-hidden="true"></span></button>
-      <button class="step" id="next" type="button" aria-label="Next month">&rsaquo;</button>
-      <div id="pmenu" hidden>
-        <div class="mhead">Month</div>
-        <div id="months"></div>
-        <div class="mhead">Pick your own dates</div>
-        <div class="range">
-          <label>From <input type="date" id="from"></label>
-          <label>To <input type="date" id="to"></label>
-          <button id="apply" type="button">Show these dates</button>
-          <p id="rmsg" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-    </div>
-    <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
-    <div id="cards"></div>
-    <p class="foot">These are the same numbers as the daily report. The page refreshes after each daily check. Google posts its listing numbers a few days late, and a few early rows cover several days; those are counted on their last day.</p>
-  </main>
 </div>
 
+<div id="app" class="wrap" hidden>
+  <header class="top">
+    <div>
+      <div class="mono">Yale Landing</div>
+      <h1>Analytics</h1>
+    </div>
+    <div style="text-align:right">
+      <div class="mono" id="updated"></div>
+      <button class="btn" id="lock" type="button" style="margin-top:6px">Lock</button>
+    </div>
+  </header>
+
+  <div class="bar" id="presets"></div>
+  <div class="bar">
+    <span class="mono">Month</span>
+    <select id="month" aria-label="Pick a month"></select>
+    <span class="mono" style="margin-left:6px">From</span>
+    <input type="date" id="from" aria-label="From date">
+    <span class="mono">To</span>
+    <input type="date" id="to" aria-label="To date">
+  </div>
+  <div class="rangeinfo" id="rangeinfo"></div>
+
+  <div class="grid" id="kpis"></div>
+
+  <section>
+    <div class="chartbar">
+      <div><h2 style="margin:0">Day by day <span class="hint">tap a bar for everything that happened that day</span></h2></div>
+      <select id="metric" class="btn" aria-label="Chart metric"></select>
+    </div>
+    <div id="chart"></div>
+  </section>
+
+  <section>
+    <h2>Google Ads by campaign <span class="hint">tap a campaign for its days, keywords and searches</span></h2>
+    <p class="sub">A tracked lead is a call from the ad's call button, or a tap to call, text or email about leasing on the website (counted since Dec 7, 2026).</p>
+    <div class="xscroll"><table id="adstbl"></table></div>
+    <p class="note" id="adsnote" hidden></p>
+  </section>
+
+  <section>
+    <h2>Ad plan, phase by phase <span class="pill" id="roundpill"></span> <span class="hint">tap a phase to jump to its dates</span></h2>
+    <p class="sub">Where the ad money has been pointed since the ads began on Nov 3, 2026. Numbers are for every campaign during each phase.</p>
+    <div class="xscroll"><table id="roundtbl"></table></div>
+  </section>
+
+  <section>
+    <h2>Ad keywords</h2>
+    <p class="sub" id="ksub"></p>
+    <div class="scroll xscroll"><table id="kwtbl"></table></div>
+  </section>
+  <section>
+    <h2>What people typed before clicking an ad</h2>
+    <p class="sub" id="tsub"></p>
+    <div class="scroll xscroll"><table id="sttbl"></table></div>
+  </section>
+
+  <div class="two twowrap">
+    <section>
+      <h2>Leasing leads and replies <span class="hint">tap for that day</span></h2>
+      <p class="sub">A lead is a tap to call, text or email about leasing on the website, or a call from the ad. Replies to the leasing emails are listed too and marked. No names or numbers are stored here.</p>
+      <div class="scroll"><table id="leadtbl" class="nar"></table></div>
+    </section>
+    <section>
+      <h2>What changed <span class="hint">tap for that day</span></h2>
+      <p class="sub">Changes to the ads, the website and the listings inside the selected dates.</p>
+      <div class="scroll"><ul class="log" id="changes"></ul></div>
+    </section>
+  </div>
+
+  <div class="two twowrap">
+    <section>
+      <h2>Top Google searches <span class="hint">tap for month-by-month history</span></h2>
+      <p class="sub" id="qsub"></p>
+      <div class="scroll"><table id="qtbl"></table></div>
+    </section>
+    <section>
+      <h2>Top pages from Google search <span class="hint">tap for history</span></h2>
+      <p class="sub" id="psub"></p>
+      <div class="scroll"><table id="ptbl"></table></div>
+    </section>
+  </div>
+
+  <div class="two twowrap">
+    <section>
+      <h2>Website visitors <span class="hint">tap a page for its days</span></h2>
+      <p class="sub" id="gasub"></p>
+      <div class="scroll"><table id="gatbl"></table></div>
+      <div class="scroll"><table id="srctbl" style="margin-top:14px"></table></div>
+    </section>
+    <section>
+      <h2>What people tapped <span class="hint">tap a row for the page and the button</span></h2>
+      <p class="sub">Every button and link on the website, counted since the evening of Dec 7, 2026.</p>
+      <div class="scroll"><table id="taptbl"></table></div>
+    </section>
+  </div>
+
+  <div class="two twowrap">
+    <section>
+      <h2>Google Business Profile <span class="hint">tap for that day</span></h2>
+      <p class="sub">People who looked at the listing on Google Search and Maps. Google posts these a few days late; some rows cover several days and are counted on their last day.</p>
+      <div class="scroll"><table id="gbptbl" class="nar"></table></div>
+    </section>
+    <section>
+      <h2>Leasing emails sent <span class="hint">tap for that day</span></h2>
+      <p class="sub">Emails to prospects from the leasing mailbox, by the day they went out. Opens are not tracked; replies are the signal.</p>
+      <div class="scroll"><table id="emtbl" class="nar"></table></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Every day in this range <span class="hint">tap a day for everything that happened</span></h2>
+    <p class="sub">Free search numbers come from Google Search Console; the last two days are still filling in. A star marks a number that covers several days ending that day.</p>
+    <div class="scroll xscroll"><table id="daytbl" class="nar"></table></div>
+  </section>
+
+  <section id="reportsec" hidden>
+    <h2 id="reporttitle">From the latest daily report</h2>
+    <p class="sub">These come straight from the newest report and do not follow the dates above.</p>
+    <div class="cols" id="report"></div>
+  </section>
+
+  <section id="videosec" hidden>
+    <h2>Videos in progress</h2>
+    <p class="sub" id="vmsg">Tap a video to watch the current cut.</p>
+    <div class="vids" id="vids"></div>
+    <div class="vplayer" id="vplayer" hidden><video id="video" controls playsinline></video></div>
+  </section>
+
+  <footer>
+    Website visits from Google are clicks from Google (free search plus ads), which go back to the first day. True visitor counts from Google Analytics begin Dec 7, 2026.<br>
+    Private page. Not linked from the site and hidden from search engines.
+  </footer>
+</div>
+
+<div id="modal" hidden><div class="mbox"><button class="btn x" id="mclose" type="button" aria-label="Close">Close</button><div id="mbody"></div></div></div>
+
 <script>
-(function () {
-  'use strict';
-  var DATA = '/assets/data/analytics.json';
-  /* The daily check writes the same encrypted data into this Google Sheet, so the page is current without
-     a website push. The file above is only the fallback. The sheet holds ciphertext and nothing else. */
-  var SHEET = 'https://docs.google.com/spreadsheets/d/1R-Ga4631J_Ub1w4wUaBlPZv2m3I6gfre1i0458Ryw-k/gviz/tq?tqx=out:csv&gid=0&headers=0';
-  var VIDEOS = '/assets/data/videos/';
-  var TAPS_SINCE = '2026-12-07';
-  var KEYRAW = null;
-  var KEEP = 'yl-numbers-key';
-  var $ = function (id) { return document.getElementById(id); };
-  var blobP = null;
+"use strict";
+/* Where the encrypted numbers live. The daily check adds a row to the Sheet, so no website push is needed;
+   the file is only the fallback. Both hold ciphertext and nothing else. */
+const SHEET = 'https://docs.google.com/spreadsheets/d/1R-Ga4631J_Ub1w4wUaBlPZv2m3I6gfre1i0458Ryw-k/gviz/tq?tqx=out:csv&gid=0&headers=0';
+const DATA = '/assets/data/analytics.json';
+const VIDEOS = '/assets/data/videos/';
+const KEEP = 'yl-numbers-key';
+const SITE = 'https://yalelandingabq.com';
 
-  function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
-  function b64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
-  function csv(text) {                      /* quoted CSV, one row per line */
-    return text.split(/\r?\n/).filter(Boolean).map(function (line) {
-      var out = [], m, re = /"((?:[^"]|"")*)"|([^,]+)/g;
-      while ((m = re.exec(line))) out.push((m[1] != null ? m[1].replace(/""/g, '"') : m[2]).replace(/^~/, ''));
-      return out;
-    });
-  }
-  function fromSheet() {
-    var ac = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ac) ac.abort(); }, 5000);   /* never wait long on the sheet */
-    return fetch(SHEET + '&t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('nosheet'); return r.text(); }).then(function (t) {
-      var rows = csv(t), h = rows[0] || [];
-      if (h[0] === 'yl3') {               /* a log: row 2 is the full copy, each later row is one day's update */
-        var chunks = rows.slice(1).filter(function (r) { return r.length >= 3 && r[0] && r[2]; }).map(function (r) { return { iv: r[0], day: r[1], ct: r.slice(2).join('') }; });
-        if (!chunks.length) throw new Error('nosheet');
-        return { iter: +h[1], len: +h[2], salt: h[3], updated: chunks[chunks.length - 1].day, chunks: chunks, via: 'sheet' };
-      }
-      if (!/^yl[12]$/.test(h[0]) || rows.length < 1 + (+h[6])) throw new Error('nosheet');
-      var ct = ''; for (var i = 1; i <= +h[6]; i++) ct += rows[i][0];
-      return { iter: +h[1], len: +h[2], salt: h[3], iv: h[4], updated: h[5], ct: ct, z: h[0] === 'yl2' ? 1 : 0, via: 'sheet' };
-    });
-  }
-  function fromFile() {
-    return fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nodata'); return r.json(); });
-  }
-  function getBlob() {
-    if (!blobP) blobP = Promise.all([fromSheet().catch(function () { return null; }), fromFile().catch(function () { return null; })]).then(function (b) {
-      var best = b[0] && b[1] ? (b[0].updated >= b[1].updated ? b[0] : b[1]) : (b[0] || b[1]);   /* whichever is newer */
-      if (!best) throw new Error('nodata'); return best;
-    });
-    blobP.catch(function () { blobP = null; });
-    return blobP;
-  }
-  function gunzip(buf) {
-    if (!window.DecompressionStream) throw new Error('old');
-    var ds = new DecompressionStream('gzip'), w = ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close();
-    return new Response(ds.readable).arrayBuffer();
-  }
-  function keyFromPin(pin, blob) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']).then(function (km) {
-      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(blob.salt), iterations: blob.iter, hash: 'SHA-256' }, km, 256);
-    }).then(function (bits) { return new Uint8Array(bits); });
-  }
-  function open1(key, c) {
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(c.iv) }, key, bytes(c.ct)).then(gunzip)
-      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
-  }
-  function merge(D, o) {                    /* apply one day's update to the data */
-    var F = D.facts;
-    Object.keys(o.clear || {}).forEach(function (g) { F[g] = (F[g] || []).filter(function (r) { return o.clear[g].indexOf(r.e) < 0; }); });
-    Object.keys(o.facts || {}).forEach(function (g) { F[g] = (F[g] || []).concat(o.facts[g]).sort(function (a, b) { return a.e < b.e ? -1 : a.e > b.e ? 1 : 0; }); });
-    Object.keys(o.report || {}).forEach(function (k) { D[k] = o.report[k]; });
-  }
-  function decrypt(raw, blob) {
-    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
-      if (!blob.chunks) return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(blob.iv) }, key, bytes(blob.ct))
-        .then(function (pt) { KEYRAW = raw; return blob.z ? gunzip(pt) : pt; })
-        .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
-      return open1(key, blob.chunks[0]).then(function (first) {
-        if (!first.base) throw new Error('nobase');
-        KEYRAW = raw;
-        var D = first.base;
-        return blob.chunks.slice(1).reduce(function (p, c) {
-          return p.then(function () { return open1(key, c).then(function (o) { merge(D, o); }, function () { D.missed = (D.missed || 0) + 1; }); });
-        }, Promise.resolve()).then(function () { return D; });
-      });
-    });
-  }
-  function remember(raw) { try { sessionStorage.setItem(KEEP, b64(raw)); } catch (e) {} }
-  function recall() { try { var v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch (e) { return null; } }
-  function forget() { try { sessionStorage.removeItem(KEEP); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = null, R = {from:null,to:null,preset:'28',len:0};
+let KEYRAW = null, tries = 0, busy = false, blobP = null, holdUntil = 0;
 
-  /* ---------- drawing ---------- */
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  function cellClass(t) { return /^\+\s?\d/.test(t) ? 'up' : (/^[\-−]\s?\d/.test(t) ? 'down' : ''); }
-  function table(b) {
-    var wrap = el('div', 'scroll'), t = el('table'), al = b.align || [];
-    var right = function (i) { return (al[i] || (i === 0 ? 'left' : 'right')) === 'right'; };
-    if (b.headers && b.headers.length) {
-      var hr = el('tr');
-      b.headers.forEach(function (h, i) { hr.appendChild(el('th', right(i) ? 'r' : '', h)); });
-      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
-    }
-    var tb = el('tbody');
-    (b.rows || []).forEach(function (row, ri) {
-      var tr = el('tr', b.total_last && ri === b.rows.length - 1 ? 'total' : '');
-      row.forEach(function (c, i) {
-        var td = el('td', right(i) ? 'r' : ''), k = cellClass(String(c));
-        if (k) td.appendChild(el('span', k, c)); else td.textContent = c;
-        tr.appendChild(td);
-      });
-      tb.appendChild(tr);
-    });
-    t.appendChild(tb); wrap.appendChild(t); return wrap;
-  }
-  function block(b) {
-    if (b.type === 'table') return table(b);
-    if (b.type === 'kv') {
-      var w = el('div', 'scroll'), t = el('table', 'kv'), tb = el('tbody');
-      b.rows.forEach(function (r) { var tr = el('tr'); tr.appendChild(el('td', '', r[0])); tr.appendChild(el('td', '', r[1])); tb.appendChild(tr); });
-      t.appendChild(tb); w.appendChild(t); return w;
-    }
-    if (b.type === 'ul') { var u = el('ul'); b.items.forEach(function (i) { u.appendChild(el('li', '', i)); }); return u; }
-    return el('p', b.type === 'note' ? 'note' : '', b.text);
-  }
-  function card(title, nodes) {
-    var c = el('section', 'card'); c.appendChild(el('h2', '', title));
-    nodes.forEach(function (n) { c.appendChild(n); }); return c;
-  }
-  /* ---------- periods: any month, everything, or two dates ---------- */
-  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var D = null, cur = null;
-  function n0(x) { return Math.round(x).toLocaleString('en-US'); }
-  function usd(x) { return '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function md(iso) { return MON[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10)); }
-  function span(a, b) {
-    if (a === b) return md(a);
-    return a.slice(0, 7) === b.slice(0, 7) ? md(a) + ' to ' + (+b.slice(8, 10)) : md(a) + ' to ' + md(b);
-  }
-  function monthEnd(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7); return m + '-' + ('0' + new Date(y, k, 0).getDate()).slice(-2); }
-  function months() {
-    var out = [], y = +D.first.slice(0, 4), k = +D.first.slice(5, 7), last = D.day.slice(0, 7);
-    for (;;) { var m = y + '-' + ('0' + k).slice(-2); out.push(m); if (m >= last) break; k++; if (k > 12) { k = 1; y++; } }
-    return out.reverse();
-  }
-  function monthPeriod(m) {
-    var to = monthEnd(m); if (to > D.day) to = D.day;
-    var from = m + '-01'; if (from < D.first) from = D.first;
-    return { mode: 'month', m: m, from: from, to: to, label: MONTH[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) };
-  }
-  function rowsIn(list, p) { return (list || []).filter(function (r) { return r.e >= p.from && r.e <= p.to; }); }
-  function sum(rows, k) { return rows.reduce(function (t, r) { return t + (r[k] || 0); }, 0); }
-
-  function periodCards(p) {
-    var F = D.facts, em = rowsIn(F.emails, p), ads = rowsIn(F.ads, p), gb = rowsIn(F.gbp, p), ga = rowsIn(F.ga, p);
-    var cost = sum(ads, 'x'), clicks = sum(ads, 'k'), shown = sum(ads, 'i');
-    var through = gb.length ? gb[gb.length - 1].e : null;
-    var tiles = $('tiles'); tiles.textContent = '';
-    [['Emails sent', n0(sum(em, 'n')), span(p.from, p.to)],
-     ['Ad spend', usd(cost), n0(clicks) + (clicks === 1 ? ' click, shown ' : ' clicks, shown ') + n0(shown) + ' times'],
-     ['Profile views', n0(sum(gb, 'v')), through ? 'Google, posted through ' + md(through) : 'Google has not posted these days yet'],
-     ['Directions', n0(sum(gb, 'd')), n0(sum(gb, 'w')) + ' website clicks, ' + n0(sum(gb, 'c')) + ' calls']
-    ].forEach(function (k) {
-      var t = el('div', 'tile'); t.appendChild(el('div', 'lab', k[0])); t.appendChild(el('div', 'val', k[1])); t.appendChild(el('div', 'sub', k[2])); tiles.appendChild(t);
-    });
-
-    var out = [];
-    // Google Ads by campaign
-    var by = {}, order = [];
-    ads.forEach(function (r) { if (!by[r.c]) { by[r.c] = { i: 0, k: 0, x: 0 }; order.push(r.c); } by[r.c].i += r.i; by[r.c].k += r.k; by[r.c].x += r.x; });
-    if (order.length) {
-      var rows = order.map(function (c) { var v = by[c]; return [c, n0(v.i), n0(v.k), usd(v.x), v.k ? usd(v.x / v.k) : '']; });
-      rows.push(['All campaigns', n0(shown), n0(clicks), usd(cost), clicks ? usd(cost / clicks) : '']);
-      var part = ads.filter(function (r) { return r.p; });
-      var nodes = [table({ headers: ['Campaign', 'Times shown', 'Clicks', 'Cost', 'Avg click'], rows: rows, total_last: true })];
-      if (part.length) nodes.push(el('p', 'note', md(part[part.length - 1].e) + ' is counted ' + part[part.length - 1].p + '; the next check fills in the rest of that day.'));
-      out.push(card('Google Ads', nodes));
-    } else out.push(card('Google Ads', [el('p', 'empty', 'No ad activity recorded in these dates.')]));
-    // Google listing
-    out.push(card('Google Business Profile', gb.length ? [
-      table({ headers: ['On Google', span(gb[0].s || gb[0].e, through)], rows: [
-        ['Profile views', n0(sum(gb, 'v'))], ['Website clicks', n0(sum(gb, 'w'))], ['Direction requests', n0(sum(gb, 'd'))], ['Calls', n0(sum(gb, 'c'))]] })
-    ] : [el('p', 'empty', 'Google has not posted numbers for these dates yet.')]));
-    // ----- the website: visitors, pages, sources, taps, Google search (each follows the period) -----
-    var group = function (rows, key, cols) {
-      var m = {}, order = [];
-      rows.forEach(function (r) { var k = key(r); if (!m[k]) { m[k] = { k: k, kids: {} }; cols.forEach(function (c) { m[k][c] = 0; }); order.push(k); } cols.forEach(function (c) { m[k][c] += r[c] || 0; }); });
-      return order.map(function (k) { return m[k]; });
-    };
-    var top = function (list, by) { return list.slice().sort(function (a, b) { return b[by] - a[by]; }); };
-    /* a table whose rows open to show what is underneath them */
-    var drill = function (headers, rows, limit) {
-      var wrap = el('div', 'scroll'), t = el('table'), hr = el('tr'), tb = el('tbody'), hidden = [];
-      headers.forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
-      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
-      rows.forEach(function (r, ri) {
-        var tr = el('tr', r.kids && r.kids.length ? 'g' : ''); r.cells.forEach(function (c, i) { tr.appendChild(el('td', i ? 'r' : '', c)); });
-        var kids = (r.kids || []).map(function (k) { var c = el('tr', 'c'); c.hidden = true; k.forEach(function (x, i) { c.appendChild(el('td', i ? 'r' : '', x)); }); return c; });
-        if (kids.length) {
-          tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-expanded', 'false');
-          var flip = function () { var open = tr.classList.toggle('open'); tr.setAttribute('aria-expanded', open ? 'true' : 'false'); kids.forEach(function (k) { k.hidden = !open; }); };
-          tr.addEventListener('click', flip); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
-        }
-        if (limit && ri >= limit) { tr.hidden = true; hidden.push(tr); }
-        tb.appendChild(tr); kids.forEach(function (k) { tb.appendChild(k); });
-      });
-      t.appendChild(tb); wrap.appendChild(t);
-      if (!hidden.length) return [wrap];
-      var more = el('button', 'more', 'Show all ' + rows.length); more.type = 'button';
-      more.addEventListener('click', function () { hidden.forEach(function (h) { h.hidden = false; }); more.remove(); });
-      return [wrap, more];
-    };
-    var KIND = { directions: 'Got directions (picked a map app)', directions_menu: 'Opened the directions menu', call: 'Tapped a phone number',
-      text: 'Tapped to send a text', email: 'Tapped an email link', brochure: 'Opened the leasing brochure',
-      review_menu: 'Opened the review menu', review: 'Picked a place to leave a review', order_online: 'Went to order online',
-      social: 'Went to social media', outside_link: 'Went to another website', page_link: 'Links between pages',
-      jump_link: 'Jumped to a part of the same page', file: 'Opened a file', menu_button: 'Opened the phone menu',
-      menu_closed: 'Closed a menu without picking', button: 'Other buttons' };
-    var where = function (r, withPage) { return [withPage ? r.p : (KIND[r.t] || r.t), r.a, r.l, r.m].filter(Boolean).join('  \u00b7  '); };
-    var pg = rowsIn(F.pages, p), sr = rowsIn(F.src, p), ck = rowsIn(F.clicks, p), ld = rowsIn(F.leads, p), gs = rowsIn(F.gsc, p), gq = rowsIn(F.gq, p), gp = rowsIn(F.gp, p);
-    if (ga.length || pg.length || sr.length) {
-      var nodes = [];
-      if (ga.length) nodes.push(table({ headers: ['On the website', span(ga[0].s || ga[0].e, ga[ga.length - 1].e)], rows: [['Visitors', n0(sum(ga, 'u'))], ['Page views', n0(sum(ga, 'pv'))]] }));
-      if (pg.length) { nodes.push(el('p', 'note', 'Pages people looked at'));
-        nodes = nodes.concat(drill(['Page', 'Views'], top(group(pg, function (r) { return r.p; }, ['pv']), 'pv').map(function (x) { return { cells: [x.k, n0(x.pv)] }; }), 12)); }
-      if (sr.length) { nodes.push(el('p', 'note', 'Where the visits came from'));
-        nodes = nodes.concat(drill(['Source', 'Visits'], top(group(sr, function (r) { return r.c; }, ['n']), 'n').map(function (x) { return { cells: [x.k, n0(x.n)] }; }))); }
-      out.push(card('Website visitors', nodes));
-    }
-    if (ld.length || ck.length) {
-      var tapNodes = [];
-      var leadKids = top(group(ld, function (r) { return [r.p, r.l].filter(Boolean).join('  \u00b7  '); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; });
-      tapNodes.push(el('p', 'note', 'Leasing leads: a tap to call, text or email about leasing. Google Ads counts these too.'));
-      tapNodes = tapNodes.concat(drill(['Leads', 'Times'], [{ cells: ['Leasing leads', n0(sum(ld, 'n'))], kids: leadKids }]));
-      if (ck.length) {
-        var kinds = top(group(ck, function (r) { return r.t; }, ['n']), 'n').map(function (x) {
-          var mine = ck.filter(function (r) { return r.t === x.k; });
-          return { cells: [KIND[x.k] || x.k, n0(x.n)], kids: top(group(mine, function (r) { return where(r, true); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; }) };
-        });
-        var byPage = top(group(ck, function (r) { return r.p || ''; }, ['n']), 'n').map(function (x) {
-          var mine = ck.filter(function (r) { return (r.p || '') === x.k; });
-          return { cells: [x.k, n0(x.n)], kids: top(group(mine, function (r) { return where(r, false); }, ['n']), 'n').map(function (k) { return [k.k, n0(k.n)]; }) };
-        });
-        tapNodes.push(el('p', 'note', 'Every tap, by what it was. Tap a row to see the page, the part of the page and the button.'));
-        tapNodes = tapNodes.concat(drill(['What they did', 'Times'], kinds));
-        tapNodes.push(el('p', 'note', 'The same taps, by page'));
-        tapNodes = tapNodes.concat(drill(['Page', 'Taps'], byPage, 12));
-      }
-      out.push(card('What people tapped', tapNodes));
-    } else if (p.to >= TAPS_SINCE) {
-      out.push(card('What people tapped', [el('p', 'empty', 'Nothing to show for these dates yet. The website started counting taps on the evening of December 7, 2026: every button and link, by page, plus leasing leads. The numbers arrive with each daily check.')]));
-    }
-    if (gs.length || gq.length || gp.length) {
-      var nodes2 = [], imp = sum(gs, 'i');
-      if (gs.length) nodes2.push(table({ headers: ['In Google search', span(gs[0].s || gs[0].e, gs[gs.length - 1].e)], rows: [
-        ['Times shown in results', n0(imp)], ['Clicks to the website', n0(sum(gs, 'c'))],
-        ['Average position', imp ? (gs.reduce(function (t, r) { return t + r.pos * r.i; }, 0) / imp).toFixed(1) : '']] }));
-      if (gq.length) { nodes2.push(el('p', 'note', 'What people searched. Google hides rare searches, so this list adds up to less than the total.'));
-        nodes2 = nodes2.concat(drill(['Search', 'Shown', 'Clicks'], top(group(gq, function (r) { return r.q; }, ['i', 'c']), 'i').map(function (x) { return { cells: [x.k, n0(x.i), n0(x.c)] }; }), 15)); }
-      if (gp.length) { nodes2.push(el('p', 'note', 'Which pages showed up. A search that showed two of our pages counts once for each, so this list adds up to more than the total.'));
-        nodes2 = nodes2.concat(drill(['Page', 'Shown', 'Clicks'], top(group(gp, function (r) { return r.p; }, ['i', 'c']), 'i').map(function (x) { return { cells: [x.k, n0(x.i), n0(x.c)] }; }), 12)); }
-      out.push(card('Google search', nodes2));
-    }
-    // Day by day
-    var days = {}, note = function (r) { return r.s ? span(r.s, r.e) : (r.p || ''); };
-    var day = function (e) { return days[e] || (days[e] = { e: e }); };
-    em.forEach(function (r) { var d = day(r.e); d.n = (d.n || 0) + r.n; if (r.s) d.nn = note(r); });
-    ads.forEach(function (r) { var d = day(r.e); d.x = (d.x || 0) + r.x; if (note(r)) d.xn = note(r); });
-    gb.forEach(function (r) { var d = day(r.e); d.v = r.v; d.d = r.d; if (r.s) d.vn = note(r); });
-    var keys = Object.keys(days).sort().reverse();
-    if (keys.length) {
-      var wrap = el('div', 'scroll'), t = el('table', 'hist'), hr = el('tr');
-      ['Day', 'Emails sent', 'Ad spend', 'Profile views', 'Directions'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'r' : '', h)); });
-      var th = el('thead'); th.appendChild(hr); t.appendChild(th);
-      var tb = el('tbody');
-      keys.forEach(function (e) {
-        var d = days[e], tr = el('tr'); tr.appendChild(el('td', '', md(e)));
-        [[d.n == null ? '' : n0(d.n), d.nn], [d.x == null ? '' : usd(d.x), d.xn], [d.v == null ? '' : n0(d.v), d.vn], [d.d == null ? '' : n0(d.d), d.vn]].forEach(function (c) {
-          var td = el('td', 'r', c[0]); if (c[0] !== '' && c[1]) td.appendChild(el('small', '', c[1])); tr.appendChild(td);
-        });
-        tb.appendChild(tr);
-      });
-      t.appendChild(tb); wrap.appendChild(t);
-      out.push(card('Day by day', [wrap, el('p', 'note', 'Each row is what was added that day. A blank means nothing was posted for that day.')]));
-    }
+/* ---------- getting and opening the data ---------- */
+function bytes(b64){ const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function b64(a){ let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function csv(text){                       /* quoted CSV, one row per line */
+  return text.split(/\r?\n/).filter(Boolean).map(line => {
+    const out = [], re = /"((?:[^"]|"")*)"|([^,]+)/g; let m;
+    while ((m = re.exec(line))) out.push((m[1] != null ? m[1].replace(/""/g, '"') : m[2]).replace(/^~/, ''));
     return out;
-  }
-
-  function show(p) {
-    cur = p;
-    $('plabel').textContent = p.label;
-    var ms = months(), i = p.mode === 'month' ? ms.indexOf(p.m) : -1;
-    $('prev').disabled = p.mode === 'month' ? i >= ms.length - 1 : false;
-    $('next').disabled = p.mode === 'month' ? i <= 0 : true;
-    Array.prototype.forEach.call(document.querySelectorAll('.mi'), function (b) {
-      b.setAttribute('aria-current', (p.mode === 'month' && b.dataset.m === p.m) || (p.mode === 'all' && b.dataset.m === 'all') ? 'true' : 'false');
-    });
-    $('from').value = p.from; $('to').value = p.to;
-    var cards = $('cards'); cards.textContent = '';
-    periodCards(p).forEach(function (c) { cards.appendChild(c); });
-    cards.appendChild(el('p', 'latest', 'From the latest report, ' + D.date + (D.missed ? '. One update could not be read, so a day may be missing.' : '')));
-    if (D.summary && D.summary.length) cards.appendChild(card('In short', [block({ type: 'ul', items: D.summary })]));
-    var have = {}; Array.prototype.forEach.call(cards.querySelectorAll('.card h2'), function (h) { have[h.textContent] = 1; });
-    (D.sections || []).forEach(function (s) { if (!have[s.title]) cards.appendChild(card(s.title, s.blocks.map(block))); });
-    if (D.videos && D.videos.length) cards.appendChild(videoCard());
-  }
-  /* Videos in progress: each file is encrypted like the numbers and opened with the same key. */
-  function videoCard() {
-    var list = el('div', 'vids'), box = el('div', 'vplayer'), v = el('video'), msg = el('p', 'note', 'Tap a video to watch the current cut.'), urls = {};
-    v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); box.appendChild(v); box.hidden = true;
-    D.videos.forEach(function (x) {
-      var b = el('button', 'vbtn'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-      b.appendChild(document.createTextNode('Video ' + x.n + ': ' + x.title)); b.appendChild(el('small', '', 'about ' + x.secs + ' seconds'));
-      b.addEventListener('click', function () {
-        Array.prototype.forEach.call(list.children, function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        msg.textContent = 'Loading\u2026';
-        (urls[x.file] || (urls[x.file] = fetch(VIDEOS + x.file + '.bin').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
-          return crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt']).then(function (key) {
-            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, key, new Uint8Array(buf, 12));
-          });
-        }).then(function (mp4) { return URL.createObjectURL(new Blob([mp4], { type: 'video/mp4' })); }))).then(function (u) {
-          box.hidden = false; v.src = u; msg.textContent = 'First cut: your hook, building clips, subtitles and music. The voiceover comes next.';
-          var p = v.play(); if (p && p.catch) p.catch(function () {});
-        }, function () { urls[x.file] = null; msg.textContent = 'That video could not be loaded. Try again in a moment.'; });
-      });
-      list.appendChild(b);
-    });
-    return card('Videos in progress', [list, box, msg]);
-  }
-  function menu(open) { $('pmenu').hidden = !open; $('pbtn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) $('rmsg').textContent = ''; }
-  function draw(d) {
-    D = d;
-    $('meta').textContent = 'Updated ' + d.date + (d.checked ? ', checked ' + d.checked : '');
-    var box = $('months'), ms = months(); box.textContent = '';
-    ms.forEach(function (m, i) {
-      var b = el('button', 'mi'); b.type = 'button'; b.dataset.m = m; b.appendChild(el('span', '', MONTH[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4)));
-      if (i === 0) b.appendChild(el('small', '', 'this month')); box.appendChild(b);
-    });
-    var all = el('button', 'mi'); all.type = 'button'; all.dataset.m = 'all'; all.appendChild(el('span', '', 'Everything'));
-    all.appendChild(el('small', '', 'since ' + md(d.first))); box.appendChild(all);
-    ['from', 'to'].forEach(function (id) { $(id).min = d.first; $(id).max = d.day; });
-    show(monthPeriod(ms[0]));
-    $('lock').hidden = true; $('dash').hidden = false; window.scrollTo(0, 0);
-  }
-  $('pbtn').addEventListener('click', function () { menu($('pmenu').hidden); });
-  $('months').addEventListener('click', function (e) {
-    var b = e.target.closest('.mi'); if (!b) return;
-    show(b.dataset.m === 'all' ? { mode: 'all', from: D.first, to: D.day, label: 'Everything since ' + md(D.first) } : monthPeriod(b.dataset.m));
-    menu(false); $('pbtn').focus();
   });
-  $('apply').addEventListener('click', function () {
-    var a = $('from').value, b = $('to').value;
-    if (!a || !b) { $('rmsg').textContent = 'Pick both dates.'; return; }
-    if (a > b) { var t = a; a = b; b = t; }
-    if (a < D.first) a = D.first; if (b > D.day) b = D.day;
-    if (a > b) { $('rmsg').textContent = 'Those dates are outside what has been recorded.'; return; }
-    show({ mode: 'custom', from: a, to: b, label: span(a, b) + ', ' + b.slice(0, 4) });
-    menu(false); $('pbtn').focus();
+}
+function fromSheet(){
+  const ac = window.AbortController ? new AbortController() : null, timer = setTimeout(() => { if (ac) ac.abort(); }, 6000);
+  return fetch(SHEET + '&t=' + Date.now(), {cache:'no-store', signal: ac ? ac.signal : undefined}).then(r => { clearTimeout(timer); if (!r.ok) throw new Error('nosheet'); return r.text(); }).then(t => {
+    const rows = csv(t), h = rows[0] || [];
+    if (h[0] !== 'yl3') throw new Error('nosheet');      /* a log: row 2 is the full copy, each later row is one day's update */
+    const chunks = rows.slice(1).filter(r => r.length >= 3 && r[0] && r[2]).map(r => ({iv:r[0], day:r[1], ct:r.slice(2).join('')}));
+    if (!chunks.length) throw new Error('nosheet');
+    return {iter:+h[1], len:+h[2], salt:h[3], updated:chunks[chunks.length-1].day, chunks:chunks};
   });
-  function stepMonth(dir) {
-    var ms = months(), i = cur.mode === 'month' ? ms.indexOf(cur.m) - dir : 0;   // list is newest first
-    if (i < 0 || i >= ms.length) return; show(monthPeriod(ms[i]));
-  }
-  $('prev').addEventListener('click', function () { stepMonth(-1); });
-  $('next').addEventListener('click', function () { stepMonth(1); });
-  document.addEventListener('click', function (e) { if (!$('pmenu').hidden && !e.target.closest('.period')) menu(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('pmenu').hidden) { menu(false); $('pbtn').focus(); } });
+}
+function fromFile(){ return fetch(DATA + '?t=' + Date.now(), {cache:'no-store'}).then(r => { if (!r.ok) throw new Error('nodata'); return r.json(); }); }
+function getBlob(){
+  if (!blobP) blobP = Promise.all([fromSheet().catch(() => null), fromFile().catch(() => null)]).then(b => {
+    const best = b[0] && b[1] ? (b[0].updated >= b[1].updated ? b[0] : b[1]) : (b[0] || b[1]);   /* whichever is newer */
+    if (!best) throw new Error('nodata'); return best;
+  });
+  blobP.catch(() => { blobP = null; });
+  return blobP;
+}
+function gunzip(buf){
+  if (!window.DecompressionStream) throw new Error('old');
+  const ds = new DecompressionStream('gzip'), w = ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close();
+  return new Response(ds.readable).arrayBuffer();
+}
+function keyFromPin(pin, blob){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
+    .then(km => crypto.subtle.deriveBits({name:'PBKDF2', salt:bytes(blob.salt), iterations:blob.iter, hash:'SHA-256'}, km, 256))
+    .then(bits => new Uint8Array(bits));
+}
+function open1(key, c){
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(c.iv)}, key, bytes(c.ct)).then(gunzip).then(pt => JSON.parse(new TextDecoder().decode(pt)));
+}
+function merge(X, o){                     /* apply one day's update */
+  const F = X.facts;
+  Object.keys(o.clear || {}).forEach(g => { F[g] = (F[g] || []).filter(r => o.clear[g].indexOf(r.e) < 0); });
+  Object.keys(o.facts || {}).forEach(g => { F[g] = (F[g] || []).concat(o.facts[g]); });
+  Object.keys(o.report || {}).forEach(k => { X[k] = o.report[k]; });
+}
+function decrypt(raw, blob){
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(key => {
+    if (!blob.chunks) return crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(blob.iv)}, key, bytes(blob.ct))
+      .then(pt => blob.z ? gunzip(pt) : pt).then(pt => JSON.parse(new TextDecoder().decode(pt)));
+    return open1(key, blob.chunks[0]).then(first => {
+      if (!first.base) throw new Error('nobase');
+      const X = first.base;
+      return blob.chunks.slice(1).reduce((p, c) => p.then(() => open1(key, c).then(o => merge(X, o), () => { X.missed = (X.missed || 0) + 1; })), Promise.resolve()).then(() => X);
+    });
+  }).then(X => { KEYRAW = raw; return X; });
+}
+function remember(raw){ try { sessionStorage.setItem(KEEP, b64(raw)); } catch(e){} }
+function recall(){ try { const v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch(e){ return null; } }
+function forget(){ try { sessionStorage.removeItem(KEEP); } catch(e){} }
 
-  /* ---------- lock screen ---------- */
-  var busy = false;
-  function say(text, quiet) { var m = $('msg'); m.textContent = text || ''; m.className = quiet ? 'quiet' : ''; }
-  function tryPin() {
-    var pin = $('pin').value.trim();
-    if (!pin || busy) return;
-    busy = true; $('go').disabled = true; say('Checking…', true);
-    var blob;
-    getBlob().then(function (b) { blob = b; return keyFromPin(pin, b); }).then(function (raw) {
-      return decrypt(raw, blob).then(function (d) { remember(raw); $('pin').value = ''; say(''); draw(d); });
-    }).catch(function (e) {
-      if (e && e.message === 'old') {
-        say('This browser is too old to open the page. Update it, or try Chrome or Safari.');
-      } else if (e && e.message === 'nodata' || e instanceof TypeError || e instanceof SyntaxError) {
-        say('The numbers could not be loaded. Check the connection and try again.');
-      } else {
-        say('That PIN did not work.');
-        var g = $('gate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
-        $('pin').value = ''; $('pin').focus();
-      }
-    }).then(function () { busy = false; $('go').disabled = false; });
-  }
-  $('gate').addEventListener('submit', function (e) { e.preventDefault(); tryPin(); });
-  $('relock').addEventListener('click', function () { forget(); $('dash').hidden = true; $('lock').hidden = false; say(''); $('pin').focus(); });
+/* ---------- turn the stored facts into the lists the page works from ---------- */
+const byDate = (a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+function monthly(rows, f){ const o = {}; (rows || []).forEach(r => { const m = r.e.slice(0,7); (o[m] = o[m] || {s:r.s || r.e, e:r.e, rows:[]}).rows.push(f(r)); if (r.e > o[m].e) o[m].e = r.e; }); return o; }
+const TAPHOW = {call:'Tap to call', text:'Tap to text', email:'Tap to email'};
+function adapt(X){
+  const F = X.facts || {}, d = {};
+  d.gsc = (F.gsc || []).map(r => [r.e, r.c || 0, r.i || 0, r.pos || 0]).sort(byDate);
+  d.ads = (F.ads || []).map(r => [r.e, r.c, r.x || 0, r.i || 0, r.k || 0, r.v || 0, r.p || '', r.s || '']).sort(byDate);
+  d.leads = (F.leads || []).map(r => {
+    if (r.h) return [r.e, r.h, r.t || '', r.r ? 0 : 1, r.n || 1];
+    const parts = String(r.l || '').split(','), kind = parts[0].trim().toLowerCase();
+    return [r.e, TAPHOW[kind] || 'Tap on the website', [parts.slice(1).join(',').trim(), r.p ? 'on ' + r.p : ''].filter(Boolean).join(' '), 1, r.n || 1];
+  }).sort(byDate);
+  d.emails = (F.emails || []).map(r => [r.e, r.n || 0, r.s || '']).sort(byDate);
+  d.gbp = (F.gbp || []).map(r => [r.e, r.v || 0, r.w || 0, r.d || 0, r.c || 0, r.s || '']).sort(byDate);
+  d.ga = (F.ga || []).map(r => [r.e, r.u || 0, r.pv || 0]).sort(byDate);
+  d.gapages = (F.pages || []).map(r => [r.e, r.p, r.pv || 0]);
+  d.src = (F.src || []).map(r => [r.e, r.c, r.n || 0]);
+  d.taps = (F.clicks || []).map(r => [r.e, r.t || 'button', r.p || '', r.a || '', r.l || '', r.m || '', r.n || 0]);
+  d.queries = monthly(F.gq, r => [r.q, r.c || 0, r.i || 0, r.pos || 0]);
+  d.pages = monthly(F.gp, r => [r.p, r.c || 0, r.i || 0, r.pos || 0]);
+  d.kw = monthly(F.kw, r => [r.w, r.mt || '', r.c, r.i || 0, r.x || 0, r.k || 0, r.v || 0]);
+  d.terms = monthly(F.terms, r => [r.q, r.c, r.i || 0, r.x || 0, r.k || 0, r.v || 0]);
+  d.changes = (F.chg || []).map(r => [r.e, r.t]).sort(byDate);
+  let last = '';
+  [d.gsc, d.ads, d.emails, d.ga].forEach(l => l.forEach(r => { if (r[0] > last) last = r[0]; }));
+  d.asof = X.day && X.day > last ? X.day : (last || X.day);
+  let first = d.asof;
+  [d.gsc, d.ads, d.ga, d.changes].forEach(l => l.forEach(r => { if (r[0] < first) first = r[0]; }));
+  d.emails.forEach(r => { const s = r[2] || r[0]; if (s < first) first = s; });
+  d.gbp.forEach(r => { const s = r[5] || r[0]; if (s < first) first = s; });
+  d.first = first;
+  d.rounds = (F.ph || []).map(r => ({n:r.n, name:r.name, start:r.e, end:r.to || d.asof, open:!r.to})).sort((a, b) => a.n - b.n);
+  d.report = {date:X.date || '', summary:X.summary || [], sections:X.sections || []};
+  d.videos = X.videos || [];
+  d.missed = X.missed || 0;
+  return d;
+}
 
-  if (!(window.crypto && crypto.subtle && window.TextEncoder)) {
-    say('This browser cannot open the page. Try a current version of Chrome or Safari.');
-    $('go').disabled = true;
-    return;
+/* ---------- dates ---------- */
+const DAY = 86400000;
+const toD = s => new Date(s + 'T00:00:00Z');
+const iso = d => d.toISOString().slice(0,10);
+const add = (s,n) => iso(new Date(toD(s).getTime() + n*DAY));
+const span = (a,b) => Math.round((toD(b) - toD(a))/DAY) + 1;
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice = s => { const d = toD(s); return MN[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); };
+const short = s => { const d = toD(s); return MN[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+const monthName = m => MN[+m.slice(5,7)-1] + ' ' + m.slice(0,4);
+function lastOfMonth(m){ const y=+m.slice(0,4), mo=+m.slice(5,7); return iso(new Date(Date.UTC(y, mo, 0))); }
+const covers = (s, e) => s && s !== e ? short(s) + ' – ' + short(e) : short(e);
+
+/* ---------- numbers ---------- */
+const money = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const int = n => Math.round(n).toLocaleString('en-US');
+const pct = n => (n*100).toFixed(1) + '%';
+const plural = (n, w, ws) => int(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
+
+/* One function adds everything up for a date range. The cards, tables, graph and pop-ups all use it. */
+function agg(from, to){
+  const o = {sc:0, si:0, sp:0, cost:0, ai:0, ac:0, conv:0, leads:0, replies:0, emails:0, gv:0, gw:0, gd:0, gc:0, users:0, pv:0, taps:0, camp:{}, part:null, gthru:null};
+  for (const r of D.gsc) if (r[0] >= from && r[0] <= to) { o.sc += r[1]; o.si += r[2]; o.sp += r[3]*r[2]; }
+  o.pos = o.si ? o.sp/o.si : null;
+  for (const r of D.ads) if (r[0] >= from && r[0] <= to) {
+    o.cost += r[2]; o.ai += r[3]; o.ac += r[4]; o.conv += r[5];
+    const c = o.camp[r[1]] || (o.camp[r[1]] = {cost:0,ai:0,ac:0,conv:0});
+    c.cost += r[2]; c.ai += r[3]; c.ac += r[4]; c.conv += r[5];
+    if (r[6]) o.part = [r[0], r[6]];
   }
-  getBlob().then(function (b) {
-    if (b.updated) {
-      var p = b.updated.split('-'), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1];
-      $('stamp').textContent = 'Last updated ' + mo + ' ' + (+p[2]) + ', ' + p[0];
-    }
+  for (const r of D.leads) if (r[0] >= from && r[0] <= to) { if (r[3]) o.leads += r[4]; else o.replies += r[4]; }
+  for (const r of D.emails) if (r[0] >= from && r[0] <= to) o.emails += r[1];
+  for (const r of D.gbp) if (r[0] >= from && r[0] <= to) { o.gv += r[1]; o.gw += r[2]; o.gd += r[3]; o.gc += r[4]; if (!o.gthru || r[0] > o.gthru) o.gthru = r[0]; }
+  for (const r of D.ga) if (r[0] >= from && r[0] <= to) { o.users += r[1]; o.pv += r[2]; }
+  for (const r of D.taps) if (r[0] >= from && r[0] <= to) o.taps += r[6];
+  o.visits = o.sc + o.ac;
+  o.cpc = o.ac ? o.cost/o.ac : null;
+  return o;
+}
+
+function delta(cur, prev, lowerIsBetter){
+  if (prev === null || cur === null || prev === undefined) return '';
+  if (prev === 0 && cur === 0) return '<span>no change</span>';
+  if (prev === 0) return '<span>new this period</span>';
+  const ch = (cur - prev)/Math.abs(prev);
+  const good = lowerIsBetter ? ch < 0 : ch > 0;
+  const cls = Math.abs(ch) < 0.005 ? '' : (good ? 'up' : 'down');
+  return '<b class="' + cls + '">' + (ch > 0 ? '+' : '') + (ch*100).toFixed(0) + '%</b> vs the ' + (R.len === 1 ? 'day' : R.len + ' days') + ' before';
+}
+
+/* ---------- controls ---------- */
+const METRICS = [
+  ['visits','Website visits from Google', d=>d.visits, int],
+  ['sc','Free search clicks', d=>d.sc, int],
+  ['si','Free search impressions', d=>d.si, int],
+  ['ac','Ad clicks', d=>d.ac, int],
+  ['cost','Ad spend', d=>d.cost, money],
+  ['leads','Leasing leads', d=>d.leads, int],
+  ['conv','Tracked leads from ads', d=>d.conv, int],
+  ['emails','Leasing emails sent', d=>d.emails, int],
+  ['gv','Looked us up on Google (profile views)', d=>d.gv, int],
+  ['gd','Asked Google for directions', d=>d.gd, int],
+  ['users','Website visitors (counted since Dec 7)', d=>d.users, int],
+  ['taps','Taps on the website (counted since Dec 7)', d=>d.taps, int]
+];
+const LUMPY = {emails:1, gv:1, gd:1};
+
+function setRange(from, to, preset){
+  if (from < D.first) from = D.first;
+  if (to > D.asof) to = D.asof;
+  if (from > to) from = to;
+  R.from = from; R.to = to; R.preset = preset || ''; R.len = span(from,to);
+  $('#from').value = from; $('#to').value = to;
+  document.querySelectorAll('#presets .btn').forEach(b => b.classList.toggle('on', b.dataset.p === R.preset));
+  $('#month').value = (preset && preset[0] === 'm') ? preset.slice(1) : '';
+  render();
+}
+function buildControls(){
+  const P = [['7','Last 7 days'],['28','Last 28 days'],['tm','This month'],['lm','Last month'],['all','All time']];
+  $('#presets').innerHTML = P.map(p => '<button class="btn" type="button" data-p="' + p[0] + '">' + p[1] + '</button>').join('');
+  $('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(b.dataset.p); });
+  const months = []; let m = D.first.slice(0,7); const end = D.asof.slice(0,7);
+  while (m <= end) { months.push(m); const y=+m.slice(0,4), mo=+m.slice(5,7); m = mo === 12 ? (y+1)+'-01' : y + '-' + String(mo+1).padStart(2,'0'); }
+  $('#month').innerHTML = '<option value="">Choose…</option>' + months.reverse().map(x => '<option value="' + x + '">' + monthName(x) + '</option>').join('');
+  $('#month').addEventListener('change', e => { if (e.target.value) applyPreset('m' + e.target.value); });
+  for (const id of ['#from','#to']) { $(id).min = D.first; $(id).max = D.asof; $(id).addEventListener('change', () => {
+    let a = $('#from').value, b = $('#to').value; if (!a || !b) return;
+    if (a > b) { if (id === '#from') b = a; else a = b; }          /* the date just picked wins */
+    setRange(a, b, '');
+  }); }
+  $('#metric').innerHTML = METRICS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
+  $('#metric').addEventListener('change', drawChart);
+}
+function applyPreset(p){
+  const a = D.asof, tm = a.slice(0,7);
+  if (p === '7') return setRange(add(a,-6), a, p);
+  if (p === '28') return setRange(add(a,-27), a, p);
+  if (p === 'tm') return setRange(tm + '-01', a, p);
+  if (p === 'lm') { const prevEnd = add(tm + '-01', -1); return setRange(prevEnd.slice(0,7) + '-01', prevEnd, p); }
+  if (p === 'all') return setRange(D.first, a, p);
+  if (p[0] === 'm') { const m = p.slice(1); return setRange(m + '-01', lastOfMonth(m), p); }
+}
+
+/* ---------- drawing ---------- */
+const none = (cols, text) => '<tr><td class="none" colspan="' + cols + '">' + text + '</td></tr>';
+const inRange = m => m + '-01' <= R.to && lastOfMonth(m) >= R.from;
+function monthsLabel(src, ms){            /* "Nov 2026 + Dec 2026 (through Dec 8)" */
+  return ms.map(m => monthName(m) + (src[m].e < lastOfMonth(m) && m === D.asof.slice(0,7) ? ' (through ' + short(src[m].e) + ')' : '')).join(' + ');
+}
+function group(rows, keyf, valf){ const t = {}; rows.forEach(r => { const k = keyf(r); t[k] = (t[k] || 0) + valf(r); }); return Object.keys(t).map(k => [k, t[k]]).sort((a, b) => b[1] - a[1]); }
+const KIND = {directions:'Got directions (picked a map app)', directions_menu:'Opened the directions menu', call:'Tapped a phone number',
+  text:'Tapped to send a text', email:'Tapped an email link', brochure:'Opened the leasing brochure', review_menu:'Opened the review menu',
+  review:'Picked a place to leave a review', order_online:'Went to order online', social:'Went to social media', outside_link:'Went to another website',
+  page_link:'Links between pages', jump_link:'Jumped to a part of the same page', file:'Opened a file', menu_button:'Opened the phone menu',
+  menu_closed:'Closed a menu without picking', button:'Other buttons'};
+
+function render(){
+  const cur = agg(R.from, R.to);
+  const pFrom = add(R.from, -R.len), pTo = add(R.from, -1);
+  const havePrev = pFrom >= D.first;
+  const prev = havePrev ? agg(pFrom, pTo) : null;
+  $('#rangeinfo').innerHTML = '<b style="color:var(--txt)">' + nice(R.from) + (R.len > 1 ? ' – ' + nice(R.to) : '') + '</b> · ' + R.len + ' day' + (R.len>1?'s':'') +
+    (havePrev ? ' · compared with ' + short(pFrom) + (R.len > 1 ? ' – ' + short(pTo) : '') : ' · nothing earlier to compare with');
+  const pv = f => prev ? f(prev) : null;
+  const K = [
+    ['Website visits from Google', int(cur.visits), delta(cur.visits, pv(d=>d.visits)), 'Free search clicks + ad clicks', 'visits'],
+    ['Leasing leads', int(cur.leads), delta(cur.leads, pv(d=>d.leads)), 'Taps to call, text or email about leasing, and calls from the ad · ' + plural(cur.replies, 'reply', 'replies') + ' to leasing emails', 'leads'],
+    ['Ad spend', money(cur.cost), delta(cur.cost, pv(d=>d.cost), true), 'All on the leasing ads since Dec 7, 2026', 'cost'],
+    ['Ad clicks', int(cur.ac), delta(cur.ac, pv(d=>d.ac)), int(cur.ai) + ' times shown · ' + (cur.ai ? pct(cur.ac/cur.ai) : '—') + ' clicked', 'ac'],
+    ['Cost per ad click', cur.cpc === null ? '—' : money(cur.cpc), delta(cur.cpc, pv(d=>d.cpc), true), 'Ad spend divided by ad clicks'],
+    ['Free search clicks', int(cur.sc), delta(cur.sc, pv(d=>d.sc)), int(cur.si) + ' times shown · avg. position ' + (cur.pos === null ? '—' : cur.pos.toFixed(1)), 'sc'],
+    ['Leasing emails sent', int(cur.emails), delta(cur.emails, pv(d=>d.emails)), 'To prospects from the leasing mailbox, since Nov 3, 2026', 'emails'],
+    ['Looked us up on Google', int(cur.gv), delta(cur.gv, pv(d=>d.gv)), plural(cur.gd, 'direction request') + ' · ' + plural(cur.gw, 'website click') + ' · ' + plural(cur.gc, 'call') + (cur.gthru ? ' · posted through ' + short(cur.gthru) : ''), 'gv']
+  ];
+  $('#kpis').innerHTML = K.map(k => '<div class="kpi' + (k[4] ? ' click" data-kpi="' + k[4] : '') + '"><div class="mono">' + k[0] + '</div><div class="v">' + k[1] + '</div><div class="d">' + (k[2] || '&nbsp;') + '</div><div class="h">' + k[3] + '</div></div>').join('');
+
+  // ads by campaign
+  const names = Object.keys(cur.camp).sort((a,b) => cur.camp[b].cost - cur.camp[a].cost || cur.camp[b].ai - cur.camp[a].ai);
+  const arow = (n,c,cl) => '<tr' + (cl ? ' class="click" data-camp="' + esc(n) + '"' : '') + '><td>' + esc(n) + '</td><td>' + money(c.cost) + '</td><td>' + (cur.cost ? pct(c.cost/cur.cost) : '—') + '</td><td>' + int(c.ai) + '</td><td>' + int(c.ac) + '</td><td>' + (c.ai ? pct(c.ac/c.ai) : '—') + '</td><td>' + (c.ac ? money(c.cost/c.ac) : '—') + '</td><td>' + int(c.conv) + '</td></tr>';
+  $('#adstbl').innerHTML = '<thead><tr><th>Campaign</th><th>Spend</th><th>Share</th><th>Shown</th><th>Clicks</th><th>Click rate</th><th>Per click</th><th>Tracked leads</th></tr></thead><tbody>' +
+    (names.length ? names.map(n => arow(n, cur.camp[n], true)).join('') : none(8, 'No ad activity in these dates.')) + '</tbody>' +
+    (names.length ? '<tfoot>' + arow('Total', {cost:cur.cost, ai:cur.ai, ac:cur.ac, conv:cur.conv}) + '</tfoot>' : '');
+  $('#adsnote').hidden = !cur.part;
+  if (cur.part) $('#adsnote').textContent = short(cur.part[0]) + ' is counted ' + cur.part[1] + '; the next daily check fills in the rest of that day.';
+
+  // ad plan phases
+  let running = null;
+  $('#roundtbl').innerHTML = '<thead><tr><th>Phase</th><th>Dates</th><th>Spend</th><th>Clicks</th><th>Tracked leads</th><th>Leasing leads</th></tr></thead><tbody>' + (D.rounds.length ? D.rounds.map(r => {
+    const st = D.asof < r.start ? 'next' : (r.open || D.asof <= r.end ? 'run' : 'done');
+    if (st === 'run') running = r;
+    const a = st === 'next' ? null : agg(r.start, r.end);
+    return '<tr' + (st === 'next' ? '' : ' class="click" data-round="' + r.n + '"') + '><td><b>' + r.n + '.</b> ' + esc(r.name) + (st === 'run' ? '<span class="pill run">running</span>' : st === 'done' ? '<span class="pill">done</span>' : '<span class="pill">upcoming</span>') + '</td><td>' + short(r.start) + ' – ' + (r.open ? 'now' : short(r.end)) + '</td>' +
+      (a ? '<td>' + money(a.cost) + '</td><td>' + int(a.ac) + '</td><td>' + int(a.conv) + '</td><td>' + int(a.leads) + '</td>' : '<td>—</td><td>—</td><td>—</td><td>—</td>') + '</tr>';
+  }).join('') : none(6, 'No phases saved.')) + '</tbody>';
+  $('#roundpill').textContent = running ? 'Phase ' + running.n + ' running' : 'between phases';
+  $('#roundpill').className = 'pill' + (running ? ' run' : '');
+
+  // ad keywords and search terms (saved per month)
+  const kms = Object.keys(D.kw).filter(inRange).sort(), tms = Object.keys(D.terms).filter(inRange).sort();
+  $('#ksub').textContent = kms.length ? monthsLabel(D.kw, kms) + '. Saved month by month, so these are whole months. Keywords that never showed are left out.' : 'No saved months inside these dates (the ads began Nov 3, 2026).';
+  $('#tsub').textContent = tms.length ? monthsLabel(D.terms, tms) + '. Whole months. Google lists only part of the searches; the rows in brackets hold the rest, so the totals match the campaigns.' : 'No saved months inside these dates (the ads began Nov 3, 2026).';
+  $('#kwtbl').innerHTML = kwTable(kwRows(kms, null));
+  $('#sttbl').innerHTML = stTable(stRows(tms, null));
+
+  // leasing leads and replies
+  const L = D.leads.filter(r => r[0] >= R.from && r[0] <= R.to).slice().reverse();
+  $('#leadtbl').innerHTML = '<thead><tr><th>Date</th><th class="l">How</th><th class="l">About</th></tr></thead><tbody>' +
+    (L.length ? L.map(r => '<tr class="click" data-day="' + r[0] + '"><td>' + short(r[0]) + '</td><td class="l">' + esc(r[1]) + (r[4] > 1 ? ' ×' + r[4] : '') + (r[3] ? '<span class="pill run">lead</span>' : '') + '</td><td class="l w">' + esc(r[2]) + '</td></tr>').join('') : none(3, 'None in these dates.')) + '</tbody>';
+
+  // what changed
+  const C = D.changes.filter(r => r[0] >= R.from && r[0] <= R.to).slice().reverse();
+  $('#changes').innerHTML = C.length ? C.map(r => '<li class="click" data-day="' + r[0] + '"><b>' + short(r[0]) + '</b>' + esc(r[1]) + '</li>').join('') : '<li style="color:var(--mut)">Nothing logged in these dates.</li>';
+
+  // top searches and pages (saved per month)
+  const ms = Object.keys(D.queries).filter(inRange).sort();
+  const label = ms.length ? monthsLabel(D.queries, ms) + '. Whole months; search terms are saved month by month.' : 'No saved months inside these dates.';
+  $('#qsub').textContent = label + (ms.length ? ' Google hides rare searches, so this list adds up to less than the total.' : '');
+  $('#psub').textContent = label;
+  const mergeM = src => { const t = {}; for (const m of ms) for (const r of ((src[m] || {}).rows || [])) { const x = t[r[0]] || (t[r[0]] = [0,0,0]); x[0] += r[1]; x[1] += r[2]; x[2] += r[3]*r[2]; } return Object.keys(t).map(k => [k, t[k][0], t[k][1], t[k][1] ? t[k][2]/t[k][1] : 0]).sort((a,b) => b[1]-a[1] || b[2]-a[2]).slice(0,60); };
+  const qt = (rows, first, kind) => '<thead><tr><th>' + first + '</th><th>Clicks</th><th>Shown</th><th>Position</th></tr></thead><tbody>' + (rows.length ? rows.map(r => '<tr class="click" data-hist="' + kind + '" data-key="' + esc(r[0]) + '"><td>' + esc(r[0]) + '</td><td>' + int(r[1]) + '</td><td>' + int(r[2]) + '</td><td>' + r[3].toFixed(1) + '</td></tr>').join('') : none(4, 'Nothing saved.')) + '</tbody>';
+  $('#qtbl').innerHTML = qt(mergeM(D.queries), 'Search', 'queries');
+  $('#ptbl').innerHTML = qt(mergeM(D.pages), 'Page', 'pages');
+
+  // website visitors (Google Analytics) and taps
+  const gp = group(D.gapages.filter(r => r[0] >= R.from && r[0] <= R.to), r => r[1], r => r[2]);
+  const gs = group(D.src.filter(r => r[0] >= R.from && r[0] <= R.to), r => r[1], r => r[2]);
+  $('#gasub').textContent = cur.users || cur.pv ? plural(cur.users, 'visitor') + ' and ' + plural(cur.pv, 'page view') + ' in these dates, from Google Analytics (counting began the evening of Dec 7, 2026).' : 'Nothing counted in these dates. Google Analytics began counting on the evening of Dec 7, 2026.';
+  $('#gatbl').innerHTML = '<thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>' + (gp.length ? gp.map(r => '<tr class="click" data-gapage="' + esc(r[0]) + '"><td>' + esc(r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') : none(2, 'No page views saved for these dates.')) + '</tbody>';
+  $('#srctbl').innerHTML = gs.length ? '<thead><tr><th>Where the visits came from</th><th>Visits</th></tr></thead><tbody>' + gs.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') + '</tbody>' : '';
+  const tp = group(D.taps.filter(r => r[0] >= R.from && r[0] <= R.to), r => r[1], r => r[6]);
+  $('#taptbl').innerHTML = '<thead><tr><th>What they did</th><th>Times</th></tr></thead><tbody>' + (tp.length ? tp.map(r => '<tr class="click" data-tap="' + esc(r[0]) + '"><td>' + esc(KIND[r[0]] || r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') : none(2, 'No taps saved for these dates yet. They arrive with each daily check.')) + '</tbody>' +
+    (tp.length ? '<tfoot><tr><td>Total</td><td>' + int(cur.taps) + '</td></tr></tfoot>' : '');
+
+  // Google Business Profile
+  const G = D.gbp.filter(r => r[0] >= R.from && r[0] <= R.to).slice().reverse();
+  $('#gbptbl').innerHTML = '<thead><tr><th>Days</th><th>Views</th><th>Website clicks</th><th>Directions</th><th>Calls</th></tr></thead><tbody>' +
+    (G.length ? G.map(r => '<tr class="click" data-day="' + r[0] + '"><td>' + covers(r[5], r[0]) + '</td><td>' + int(r[1]) + '</td><td>' + int(r[2]) + '</td><td>' + int(r[3]) + '</td><td>' + int(r[4]) + '</td></tr>').join('') : none(5, 'Google has not posted numbers for these dates yet.')) + '</tbody>' +
+    (G.length ? '<tfoot><tr><td>Total</td><td>' + int(cur.gv) + '</td><td>' + int(cur.gw) + '</td><td>' + int(cur.gd) + '</td><td>' + int(cur.gc) + '</td></tr></tfoot>' : '');
+
+  // leasing emails
+  const E = D.emails.filter(r => r[0] >= R.from && r[0] <= R.to).slice().reverse();
+  $('#emtbl').innerHTML = '<thead><tr><th>Days</th><th>Sent</th></tr></thead><tbody>' +
+    (E.length ? E.map(r => '<tr class="click" data-day="' + r[0] + '"><td>' + covers(r[2], r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') : none(2, 'None sent in these dates.')) + '</tbody>' +
+    (E.length ? '<tfoot><tr><td>Total</td><td>' + int(cur.emails) + '</td></tr></tfoot>' : '');
+
+  // every day
+  const by = {}; const get = d => by[d] || (by[d] = {sc:0,si:0,pos:null,cost:0,ac:0,conv:0,leads:0,em:null,emS:0,gv:null,gvS:0});
+  for (const r of D.gsc) if (r[0] >= R.from && r[0] <= R.to) { const x = get(r[0]); x.sc = r[1]; x.si = r[2]; x.pos = r[3]; }
+  for (const r of D.ads) if (r[0] >= R.from && r[0] <= R.to) { const x = get(r[0]); x.cost += r[2]; x.ac += r[4]; x.conv += r[5]; }
+  for (const r of D.leads) if (r[0] >= R.from && r[0] <= R.to && r[3]) get(r[0]).leads += r[4];
+  for (const r of D.emails) if (r[0] >= R.from && r[0] <= R.to) { const x = get(r[0]); x.em = (x.em || 0) + r[1]; if (r[2] && r[2] !== r[0]) x.emS = 1; }
+  for (const r of D.gbp) if (r[0] >= R.from && r[0] <= R.to) { const x = get(r[0]); x.gv = (x.gv || 0) + r[1]; if (r[5] && r[5] !== r[0]) x.gvS = 1; }
+  let rows = '';
+  for (let d = R.to; d >= R.from; d = add(d,-1)) { const x = by[d] || {sc:0,si:0,pos:null,cost:0,ac:0,conv:0,leads:0,em:null,gv:null};
+    rows += '<tr class="click" data-day="' + d + '"><td>' + short(d) + '</td><td>' + int(x.sc + x.ac) + '</td><td>' + int(x.sc) + '</td><td>' + int(x.si) + '</td><td>' + (x.pos === null || !x.si ? '—' : x.pos.toFixed(1)) + '</td><td>' + (x.cost ? money(x.cost) : '—') + '</td><td>' + int(x.ac) + '</td><td>' + int(x.conv) + '</td><td>' + int(x.leads) + '</td><td>' + (x.em === null ? '—' : int(x.em) + (x.emS ? '*' : '')) + '</td><td>' + (x.gv === null ? '—' : int(x.gv) + (x.gvS ? '*' : '')) + '</td></tr>'; }
+  $('#daytbl').innerHTML = '<thead><tr><th>Day</th><th>Visits</th><th>Search clicks</th><th>Search shown</th><th>Position</th><th>Ad spend</th><th>Ad clicks</th><th>Tracked leads</th><th>Leads</th><th>Emails sent</th><th>Profile views</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td>Total</td><td>' + int(cur.visits) + '</td><td>' + int(cur.sc) + '</td><td>' + int(cur.si) + '</td><td>' + (cur.pos === null ? '—' : cur.pos.toFixed(1)) + '</td><td>' + money(cur.cost) + '</td><td>' + int(cur.ac) + '</td><td>' + int(cur.conv) + '</td><td>' + int(cur.leads) + '</td><td>' + int(cur.emails) + '</td><td>' + int(cur.gv) + '</td></tr></tfoot>';
+  drawChart();
+}
+
+function drawChart(){
+  const M = METRICS.find(x => x[0] === $('#metric').value) || METRICS[0];
+  let pts = [];
+  const weekly = R.len > 92;
+  if (!weekly) { for (let d = R.from; d <= R.to; d = add(d,1)) pts.push([short(d), M[2](agg(d,d)), d]); }
+  else { for (let d = R.from; d <= R.to; d = add(d,7)) { const e = add(d,6) > R.to ? R.to : add(d,6); pts.push(['Week of ' + short(d), M[2](agg(d,e))]); } }
+  const W = 1100, H = 260, L = 46, B = 24, T = 10, n = pts.length;
+  const max = Math.max(1, ...pts.map(p => p[1]));
+  const step = (W - L - 6)/n, bw = Math.max(2, Math.min(34, step*0.72));
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const y = T + (H-T-B)*(1 - i/4), v = max*i/4; g += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#222"/><text x="' + (L-6) + '" y="' + (y+3) + '" text-anchor="end">' + (M[0] === 'cost' ? '$' + (max < 8 ? v.toFixed(2) : v.toFixed(0)) : (max < 8 ? v.toFixed(1).replace('.0','') : Math.round(v).toLocaleString('en-US'))) + '</text>'; }
+  const every = Math.ceil(n/12);
+  pts.forEach((p,i) => { const h = (H-T-B)*(p[1]/max), x = L + i*step + (step-bw)/2, y = H - B - h;
+    if (p[2]) g += '<rect x="' + (L + i*step).toFixed(1) + '" y="' + T + '" width="' + step.toFixed(1) + '" height="' + (H-T-B) + '" class="hit click" data-day="' + p[2] + '"><title>' + esc(p[0]) + ': ' + M[3](p[1]) + '</title></rect>';
+    g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, p[1] ? 1 : 0).toFixed(1) + '" fill="#f2f2f2" rx="1" class="bar' + (p[2] ? ' click" data-day="' + p[2] : '') + '"><title>' + esc(p[0]) + ': ' + M[3](p[1]) + '</title></rect>';
+    if (i % every === 0) g += '<text x="' + (x + bw/2).toFixed(1) + '" y="' + (H-8) + '" text-anchor="middle">' + esc(p[0].replace('Week of ','')) + '</text>'; });
+  $('#chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(M[1]) + ' by ' + (weekly ? 'week' : 'day') + '">' + g + '</svg>' +
+    '<div class="note">' + esc(M[1]) + ', ' + (weekly ? 'by week' : 'by day') + '. Total in range: <b style="color:var(--txt)">' + M[3](pts.reduce((a,p) => a + p[1], 0)) + '</b>.' + (weekly ? '' : ' Tap a bar for that day.') + (LUMPY[M[0]] ? ' A few early numbers cover several days and sit on their last day.' : '') + '</div>';
+}
+
+function kwRows(ms, camp){ const t = {}; for (const m of ms) for (const r of D.kw[m].rows) { if (camp && r[2] !== camp) continue; const k = r[0] + '|' + r[1] + '|' + r[2]; const x = t[k] || (t[k] = [r[0], r[1], r[2], 0, 0, 0, 0]); x[3] += r[3]; x[4] += r[4]; x[5] += r[5]; x[6] += r[6]; } return Object.values(t).sort((a,b) => b[4]-a[4] || b[3]-a[3]); }
+function stRows(ms, camp){ const t = {}; for (const m of ms) for (const r of D.terms[m].rows) { if (camp && r[1] !== camp) continue; const k = r[0] + '|' + r[1]; const x = t[k] || (t[k] = [r[0], r[1], 0, 0, 0, 0]); x[2] += r[2]; x[3] += r[3]; x[4] += r[4]; x[5] += r[5]; } const all = Object.values(t), isSum = r => r[0].charAt(0) === '('; return all.filter(r => !isSum(r)).sort((a,b) => b[3]-a[3] || b[2]-a[2]).concat(all.filter(isSum).sort((a,b) => a[1] < b[1] ? -1 : 1)); }
+function sums(rows, idx){ return idx.map(i => rows.reduce((a, r) => a + r[i], 0)); }
+function kwTable(rows){ const s = sums(rows, [3,5,4,6]); return '<thead><tr><th>Keyword</th><th>Match</th><th>Campaign</th><th>Shown</th><th>Clicks</th><th>Spend</th><th>Per click</th><th>Tracked leads</th></tr></thead><tbody>' + (rows.length ? rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + int(r[3]) + '</td><td>' + int(r[5]) + '</td><td>' + money(r[4]) + '</td><td>' + (r[5] ? money(r[4]/r[5]) : '—') + '</td><td>' + int(r[6]) + '</td></tr>').join('') : none(8, 'Nothing saved for these dates.')) + '</tbody>' +
+  (rows.length ? '<tfoot><tr><td>Total</td><td></td><td></td><td>' + int(s[0]) + '</td><td>' + int(s[1]) + '</td><td>' + money(s[2]) + '</td><td>' + (s[1] ? money(s[2]/s[1]) : '—') + '</td><td>' + int(s[3]) + '</td></tr></tfoot>' : ''); }
+function stTable(rows){ const s = sums(rows, [2,4,3,5]); return '<thead><tr><th>Search</th><th>Campaign</th><th>Shown</th><th>Clicks</th><th>Spend</th><th>Tracked leads</th></tr></thead><tbody>' + (rows.length ? rows.map(r => '<tr><td' + (r[0].charAt(0) === '(' ? ' style="color:var(--mut)"' : '') + '>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + int(r[2]) + '</td><td>' + int(r[4]) + '</td><td>' + money(r[3]) + '</td><td>' + int(r[5]) + '</td></tr>').join('') : none(6, 'Nothing saved for these dates.')) + '</tbody>' +
+  (rows.length ? '<tfoot><tr><td>Total</td><td></td><td>' + int(s[0]) + '</td><td>' + int(s[1]) + '</td><td>' + money(s[2]) + '</td><td>' + int(s[3]) + '</td></tr></tfoot>' : ''); }
+function mini(items){ return '<div class="mini">' + items.map(i => '<div><span class="mono">' + i[0] + '</span><b>' + i[1] + '</b></div>').join('') + '</div>'; }
+function openModal(html){ $('#mbody').innerHTML = html; $('#modal').hidden = false; $('#modal').scrollTop = 0; }
+function closeModal(){ $('#modal').hidden = true; }
+
+/* ---------- pop-ups ---------- */
+function dayDetail(d){
+  const a = agg(d,d); const g = D.gsc.find(r => r[0] === d);
+  const wd = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][toD(d).getUTCDay()];
+  let h = '<h2>' + wd + ', ' + nice(d) + '</h2>' + mini([['Visits from Google', int(a.visits)], ['Leasing leads', int(a.leads)], ['Ad spend', money(a.cost)], ['Emails sent', int(a.emails)]]);
+  h += '<h3>Free Google search</h3>' + (g ? '<div class="xscroll"><table class="nar"><thead><tr><th>Clicks</th><th>Times shown</th><th>Click rate</th><th>Position</th></tr></thead><tbody><tr><td>' + int(g[1]) + '</td><td>' + int(g[2]) + '</td><td>' + (g[2] ? pct(g[1]/g[2]) : '—') + '</td><td>' + (g[2] ? g[3].toFixed(1) : '—') + '</td></tr></tbody></table></div>' : '<p class="sub">No search data saved for this day.</p>');
+  const ads = D.ads.filter(r => r[0] === d);
+  h += '<h3>Google Ads</h3>' + (ads.length ? '<div class="xscroll"><table><thead><tr><th>Campaign</th><th>Spend</th><th>Shown</th><th>Clicks</th><th>Per click</th><th>Tracked leads</th></tr></thead><tbody>' + ads.map(r => '<tr><td>' + esc(r[1]) + (r[6] ? ' <span class="pill">' + esc(r[6]) + '</span>' : '') + '</td><td>' + money(r[2]) + '</td><td>' + int(r[3]) + '</td><td>' + int(r[4]) + '</td><td>' + (r[4] ? money(r[2]/r[4]) : '—') + '</td><td>' + int(r[5]) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">No ad activity this day.</p>');
+  const ls = D.leads.filter(r => r[0] === d);
+  h += '<h3>Leasing leads and replies</h3>' + (ls.length ? '<ul class="log">' + ls.map(r => '<li><b>' + esc(r[1]) + (r[4] > 1 ? ' ×' + r[4] : '') + '</b>' + esc(r[2]) + (r[3] ? '' : ' <span class="pill">reply, not counted as a lead</span>') + '</li>').join('') + '</ul>' : '<p class="sub">None.</p>');
+  const em = D.emails.filter(r => r[0] === d);
+  h += '<h3>Leasing emails</h3>' + (em.length ? '<p class="sub" style="color:var(--txt)">' + em.map(r => int(r[1]) + ' sent' + (r[2] && r[2] !== r[0] ? ' (covers ' + covers(r[2], r[0]) + ')' : '')).join(', ') + '</p>' : '<p class="sub">None sent.</p>');
+  const gb = D.gbp.filter(r => r[0] === d);
+  h += '<h3>Google Business Profile</h3>' + (gb.length ? '<div class="xscroll"><table class="nar"><thead><tr><th>Days</th><th>Views</th><th>Website clicks</th><th>Directions</th><th>Calls</th></tr></thead><tbody>' + gb.map(r => '<tr><td>' + covers(r[5], r[0]) + '</td><td>' + int(r[1]) + '</td><td>' + int(r[2]) + '</td><td>' + int(r[3]) + '</td><td>' + int(r[4]) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Nothing posted by Google with this date' + (d > add(D.asof, -4) ? ' yet (it posts a few days late)' : ' (it may be inside a row that covers several days)') + '.</p>');
+  const gaRow = D.ga.find(r => r[0] === d), pg = D.gapages.filter(r => r[0] === d).sort((x, y) => y[2] - x[2]), sr = D.src.filter(r => r[0] === d).sort((x, y) => y[2] - x[2]), tp = group(D.taps.filter(r => r[0] === d), r => r[1], r => r[6]);
+  if (gaRow || pg.length || tp.length) {
+    h += '<h3>On the website (Google Analytics)</h3><p class="sub" style="color:var(--txt)">' + (gaRow ? plural(gaRow[1], 'visitor') + ', ' + plural(gaRow[2], 'page view') : '') + (sr.length ? ' · ' + sr.map(r => esc(r[1]) + ' ' + int(r[2])).join(', ') : '') + '</p>';
+    if (pg.length) h += '<table><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>' + pg.map(r => '<tr><td>' + esc(r[1]) + '</td><td>' + int(r[2]) + '</td></tr>').join('') + '</tbody></table>';
+    if (tp.length) h += '<table style="margin-top:10px"><thead><tr><th>What people tapped</th><th>Times</th></tr></thead><tbody>' + tp.map(r => '<tr><td>' + esc(KIND[r[0]] || r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') + '</tbody></table>';
+  }
+  const cs = D.changes.filter(r => r[0] === d);
+  h += '<h3>What changed</h3>' + (cs.length ? '<ul class="log">' + cs.map(r => '<li>' + esc(r[1]) + '</li>').join('') + '</ul>' : '<p class="sub">Nothing logged.</p>');
+  h += '<p class="note"><button class="btn" type="button" data-go="' + add(d,-1) + '"' + (add(d,-1) < D.first ? ' disabled' : '') + '>← Day before</button> <button class="btn" type="button" data-go="' + add(d,1) + '"' + (add(d,1) > D.asof ? ' disabled' : '') + '>Day after →</button> <button class="btn" type="button" data-only="' + d + '">Show only this day on the page</button></p>';
+  openModal(h);
+}
+function campDetail(name){
+  const a = agg(R.from, R.to); const c = a.camp[name] || {cost:0,ai:0,ac:0,conv:0};
+  let h = '<h2>' + esc(name) + ' campaign</h2><p class="sub">' + nice(R.from) + ' – ' + nice(R.to) + '</p>' + mini([['Spend', money(c.cost)], ['Clicks', int(c.ac)], ['Per click', c.ac ? money(c.cost/c.ac) : '—'], ['Tracked leads', int(c.conv)]]);
+  const days = D.ads.filter(r => r[1] === name && r[0] >= R.from && r[0] <= R.to).slice().reverse();
+  h += '<h3>Day by day</h3><div class="scroll"><table class="nar"><thead><tr><th>Day</th><th>Spend</th><th>Shown</th><th>Clicks</th><th>Click rate</th><th>Per click</th><th>Tracked leads</th></tr></thead><tbody>' + (days.length ? days.map(r => '<tr class="click" data-day="' + r[0] + '"><td>' + short(r[0]) + (r[6] ? ' <span class="pill">' + esc(r[6]) + '</span>' : '') + '</td><td>' + money(r[2]) + '</td><td>' + int(r[3]) + '</td><td>' + int(r[4]) + '</td><td>' + (r[3] ? pct(r[4]/r[3]) : '—') + '</td><td>' + (r[4] ? money(r[2]/r[4]) : '—') + '</td><td>' + int(r[5]) + '</td></tr>').join('') : none(7, 'No activity in these dates.')) + '</tbody></table></div>';
+  const kms = Object.keys(D.kw).filter(inRange).sort(), tms = Object.keys(D.terms).filter(inRange).sort();
+  h += '<h3>Keywords' + (kms.length ? ' · ' + kms.map(monthName).join(' + ') : '') + '</h3><div class="scroll xscroll"><table>' + kwTable(kwRows(kms, name)) + '</table></div>';
+  h += '<h3>Searches people typed' + (tms.length ? ' · ' + tms.map(monthName).join(' + ') : '') + '</h3><div class="scroll xscroll"><table>' + stTable(stRows(tms, name)) + '</table></div>';
+  openModal(h);
+}
+function histDetail(kind, key){
+  const src = D[kind]; const ms = Object.keys(src).sort();
+  let h = '<h2>' + esc(key) + '</h2><p class="sub">' + (kind === 'queries' ? 'Google search' : 'Page on yalelandingabq.com') + ' · month by month (free search only)</p>';
+  h += '<div class="xscroll"><table class="nar"><thead><tr><th>Month</th><th>Clicks</th><th>Times shown</th><th>Click rate</th><th>Position</th></tr></thead><tbody>' + ms.map(m => { const r = src[m].rows.find(x => x[0] === key); return '<tr><td>' + monthName(m) + (m === D.asof.slice(0,7) ? ' so far' : '') + '</td>' + (r ? '<td>' + int(r[1]) + '</td><td>' + int(r[2]) + '</td><td>' + (r[2] ? pct(r[1]/r[2]) : '—') + '</td><td>' + r[3].toFixed(1) + '</td>' : '<td colspan="4" style="color:var(--mut);text-align:left">not in the list that month</td>') + '</tr>'; }).join('') + '</tbody></table></div>';
+  if (kind === 'pages') h += '<p class="note"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="' + SITE + esc(key) + '">Open this page</a></p>';
+  else h += '<p class="note">Position 1 to 10 is the first page of Google. A search that is shown a lot with few clicks usually needs a better title, or sits too low on the page.</p>';
+  openModal(h);
+}
+function tapDetail(kind){
+  const rows = group(D.taps.filter(r => r[1] === kind && r[0] >= R.from && r[0] <= R.to), r => [r[2], r[3], r[4], r[5]].filter(Boolean).join('  ·  '), r => r[6]);
+  openModal('<h2>' + esc(KIND[kind] || kind) + '</h2><p class="sub">' + nice(R.from) + ' – ' + nice(R.to) + ' · the page, the part of the page, the button, and the app or site picked</p><div class="scroll"><table><thead><tr><th>Where</th><th>Times</th></tr></thead><tbody>' +
+    (rows.length ? rows.map(r => '<tr><td>' + esc(r[0] || '(not recorded)') + '</td><td>' + int(r[1]) + '</td></tr>').join('') : none(2, 'None in these dates.')) + '</tbody></table></div>');
+}
+function gapageDetail(path){
+  const days = D.gapages.filter(r => r[1] === path && r[0] >= R.from && r[0] <= R.to).sort(byDate).reverse();
+  const taps = group(D.taps.filter(r => r[2] === path && r[0] >= R.from && r[0] <= R.to), r => [KIND[r[1]] || r[1], r[3], r[4]].filter(Boolean).join('  ·  '), r => r[6]);
+  let h = '<h2>' + esc(path) + '</h2><p class="sub">Page views from Google Analytics · ' + nice(R.from) + ' – ' + nice(R.to) + '</p><div class="scroll"><table class="nar"><thead><tr><th>Day</th><th>Views</th></tr></thead><tbody>' +
+    (days.length ? days.map(r => '<tr class="click" data-day="' + r[0] + '"><td>' + short(r[0]) + '</td><td>' + int(r[2]) + '</td></tr>').join('') : none(2, 'None in these dates.')) + '</tbody></table></div>';
+  if (taps.length) h += '<h3>Taps on this page</h3><div class="scroll"><table><thead><tr><th>What</th><th>Times</th></tr></thead><tbody>' + taps.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + int(r[1]) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (path.charAt(0) === '/' && path.indexOf(' ') < 0) h += '<p class="note"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="' + SITE + esc(path) + '">Open this page</a></p>';
+  openModal(h);
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'mclose' || e.target.id === 'modal') return closeModal();
+  const t = e.target.closest('[data-day],[data-camp],[data-hist],[data-round],[data-kpi],[data-go],[data-only],[data-tap],[data-gapage]');
+  if (!t || !D || t.disabled) return;
+  if (t.dataset.go) { const d = t.dataset.go; if (d >= D.first && d <= D.asof) dayDetail(d); return; }
+  if (t.dataset.only) { closeModal(); setRange(t.dataset.only, t.dataset.only, ''); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  if (t.dataset.day) return dayDetail(t.dataset.day);
+  if (t.dataset.camp) return campDetail(t.dataset.camp);
+  if (t.dataset.hist) return histDetail(t.dataset.hist, t.dataset.key);
+  if (t.dataset.tap) return tapDetail(t.dataset.tap);
+  if (t.dataset.gapage) return gapageDetail(t.dataset.gapage);
+  if (t.dataset.round) { const r = D.rounds.find(x => String(x.n) === t.dataset.round); if (r) { setRange(r.start, r.end, ''); window.scrollTo({top:0, behavior:'smooth'}); } return; }
+  if (t.dataset.kpi) { $('#metric').value = t.dataset.kpi; drawChart(); $('#chart').scrollIntoView({behavior:'smooth', block:'center'}); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- the parts that do not follow the dates: latest report, videos ---------- */
+function blockHtml(b){
+  if (b.type === 'table' || b.type === 'kv') {
+    const al = b.align || [], right = i => (al[i] || (i === 0 ? 'left' : 'right')) === 'right', rows = b.rows || [];
+    return '<div class="xscroll"><table class="rep">' + (b.headers && b.headers.length ? '<thead><tr>' + b.headers.map((x, i) => '<th' + (right(i) ? '' : ' class="l"') + '>' + esc(x) + '</th>').join('') + '</tr></thead>' : '') +
+      '<tbody>' + rows.map(r => '<tr>' + r.map((c, i) => '<td class="w' + (right(i) ? '' : ' l') + '">' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  if (b.type === 'ul') return '<ul class="log">' + (b.items || []).map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
+  return '<p class="sub">' + esc(b.text) + '</p>';
+}
+function drawReport(){
+  const r = D.report, parts = [];
+  if (r.summary.length) parts.push('<div><h3>In short</h3><ul class="log">' + r.summary.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></div>');
+  r.sections.forEach(s => parts.push('<div><h3>' + esc(s.title) + '</h3>' + (s.blocks || []).map(blockHtml).join('') + '</div>'));
+  $('#reportsec').hidden = !parts.length;
+  $('#reporttitle').textContent = 'From the latest daily report' + (r.date ? ' · ' + r.date : '');
+  $('#report').innerHTML = parts.join('');
+}
+function drawVideos(){               /* each file is encrypted like the numbers and opened with the same key */
+  const list = $('#vids'), urls = {};
+  $('#videosec').hidden = !D.videos.length;
+  list.innerHTML = D.videos.map((x, i) => '<button class="btn vbtn" type="button" data-v="' + i + '">Video ' + esc(x.n) + ': ' + esc(x.title) + '<small>about ' + esc(x.secs) + ' seconds</small></button>').join('');
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const x = D.videos[+b.dataset.v], v = $('#video');
+    list.querySelectorAll('.vbtn').forEach(o => o.classList.toggle('on', o === b));
+    $('#vmsg').textContent = 'Loading…';
+    (urls[x.file] || (urls[x.file] = fetch(VIDEOS + x.file + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(buf => crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt']).then(key => crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf, 0, 12)}, key, new Uint8Array(buf, 12))))
+      .then(mp4 => URL.createObjectURL(new Blob([mp4], {type:'video/mp4'}))))).then(u => {
+        $('#vplayer').hidden = false; v.src = u; $('#vmsg').textContent = 'First cut: the hook, building clips, subtitles and music. The voiceover comes next.';
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      }, () => { urls[x.file] = null; $('#vmsg').textContent = 'That video could not be loaded. Try again in a moment.'; });
+  });
+}
+
+/* ---------- PIN screen ---------- */
+function say(text, quiet){ const m = $('#msg'); m.textContent = text || ''; m.style.color = quiet ? 'var(--mut)' : 'var(--down)'; }
+function start(X){
+  D = adapt(X);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  $('#updated').textContent = 'Data through ' + nice(D.asof) + (D.missed ? ' · one update could not be read' : '');
+  buildControls(); drawReport(); drawVideos(); applyPreset('28');
+  window.scrollTo(0, 0);
+}
+function tryPin(){
+  const pin = $('#pin').value.trim();
+  if (!pin || busy || Date.now() < holdUntil) return;
+  busy = true; $('#go').disabled = true; say('Checking…', true);
+  let blob, wait = 0;
+  getBlob().then(b => { blob = b; return keyFromPin(pin, b); }).then(raw => decrypt(raw, blob).then(X => { remember(raw); $('#pin').value = ''; say(''); start(X); })).catch(e => {
+    const m = e && e.message;
+    if (m === 'old') say('This browser is too old to open the page. Update it, or try Chrome or Safari.');
+    else if (m === 'nodata' || e instanceof TypeError || e instanceof SyntaxError) say('Could not reach the data. Check the connection and try again in a minute.');
+    else { tries++; say('Wrong PIN.'); $('#pin').value = ''; $('#pin').focus(); if (tries >= 5) { wait = 30000; holdUntil = Date.now() + wait; say('Wrong PIN. Wait 30 seconds before trying again.'); } }
+  }).then(() => { busy = false; if (wait) setTimeout(() => { $('#go').disabled = false; say(''); }, wait); else $('#go').disabled = false; });
+}
+$('#gateform').addEventListener('submit', e => { e.preventDefault(); tryPin(); });
+$('#lock').addEventListener('click', () => { forget(); location.reload(); });
+
+(function boot(){
+  if (!(window.crypto && crypto.subtle && window.TextEncoder)) { say('This page needs a secure (https) connection and a current browser.'); $('#go').disabled = true; return; }
+  getBlob().then(b => {
+    if (b.updated) $('#stamp').textContent = 'Last updated ' + nice(b.updated);
     if (b.len) {
-      $('pin').addEventListener('input', function () { if ($('pin').value.trim().length === b.len) tryPin(); });
-      if ($('pin').value.trim().length === b.len) tryPin();          /* typed before the data arrived */
+      $('#pin').addEventListener('input', () => { if ($('#pin').value.trim().length === b.len) tryPin(); });
+      if ($('#pin').value.trim().length === b.len) tryPin();          /* typed before the data arrived */
     }
-    var raw = recall();
-    if (raw) decrypt(raw, b).then(draw).catch(function () { forget(); });
-  }).catch(function () { say('The numbers could not be loaded. Check the connection and try again.'); });
+    const raw = recall();
+    if (raw) decrypt(raw, b).then(start).catch(() => forget());
+  }).catch(() => say('Could not reach the data. Check the connection and try again in a minute.'));
 })();
 </script>
 </body>

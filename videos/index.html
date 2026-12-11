@@ -42,6 +42,8 @@ h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
 .btn.no { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); flex: 1; }
 .note { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
   padding: 12px 14px; margin: 18px 0 0; font-size: .95rem; }
+.jump { margin-top: 14px; }
+section { scroll-margin-top: 12px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .screen { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; aspect-ratio: 9 / 16; width: 100%; max-width: 330px; margin: 0 auto; }
@@ -93,6 +95,11 @@ h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
   </div>
   <p class="note">Watch each video and tap <b>Accept</b> or <b>Decline</b>. You do not have to answer. If nobody does, Vernon and Betty look each video over to make sure it is okay to post.</p>
 
+  <div class="row jump" id="jump" hidden>
+    <a class="btn small" href="#aisec" id="jai">AI videos</a>
+    <a class="btn small" href="#cutsec" id="jcut">Filmed in person</a>
+  </div>
+
   <section id="aisec" hidden>
     <h2>Posting next</h2>
     <p class="sub">Short videos for Instagram and Facebook, made with AI. Two go out a week, Tuesday and Thursday.</p>
@@ -100,7 +107,7 @@ h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
   </section>
 
   <section id="cutsec" hidden>
-    <h2>Filmed at Yale Landing</h2>
+    <h2>Filmed in person at Yale Landing</h2>
     <p class="sub">Garrett filmed these at the center in late November. These are first cuts: the voiceover still has to be recorded.</p>
     <div class="grid" id="cuts"></div>
   </section>
@@ -124,7 +131,7 @@ h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
   var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSetYSPZ0VgxC0QFyEH_zSJlLzZqNxzLSDx4BCmT5KjvJysrXw/formResponse', ENTRY = 'entry.7004821';
   var BINS = '/assets/data/videos/';
   var KEEP = 'yl-numbers-key', LS = 'yl-video-reviews', PEOPLE = ['Ted', 'Vernon', 'Betty'];
-  var KEYRAW = null, REV = '', S = null, MINE = {}, blobs = {}, lines = {}, toastT = 0;
+  var KEYRAW = null, REV = '', S = null, MINE = {}, blobs = {}, lines = {}, toastT = 0, landed = false;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -234,6 +241,12 @@ h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
     });
     $('aisec').hidden = !vids.length; $('cutsec').hidden = !(S.cuts || []).length;
     $('empty').hidden = !!(vids.length || (S.cuts || []).length);
+    var nc = (S.cuts || []).length;
+    $('jump').hidden = !(vids.length && nc);
+    $('jai').textContent = 'AI videos (' + vids.length + ')'; $('jcut').textContent = 'Filmed in person (' + nc + ')';
+    if (!landed) { landed = true;                 /* a link like /videos/#cutsec opens straight on that section */
+      var t = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (t && !t.hidden) setTimeout(function () { t.scrollIntoView(); }, 60); }
   }
   function playing() { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused && !v.ended; }); }
   function apply(st) { S = st; REV = st.rev; try { MINE = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { MINE = {}; } draw(); }

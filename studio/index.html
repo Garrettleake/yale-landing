@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Video studio | Yale Landing</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Private page.">
+<meta name="theme-color" content="#0B1B33">
+
+<link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #0B1B33; --panel: #11274A; --ink: #FFFFFF; --soft: #A6B3CB; --line: #27406A; --accent: #D2AC55;
+  --accent-ink: #0B1B33; --chip: #193463; --good: #6FE3A1; --good-bg: #123A33; --warn: #F0B36B; --warn-bg: #3A2D17;
+  --bad: #FF8A96; --bad-bg: #3B1D2A; --stage: #081529; color-scheme: dark;
+  --display: "Archivo", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --text: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html, body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+#gate { min-height: 70vh; display: grid; place-items: center; }
+.gatebox { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.gatebox .eyebrow { font: 600 .72rem/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+#pin { font: inherit; font-size: 1.2rem; letter-spacing: .2em; color: var(--ink); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+#gatemsg { min-height: 1.3em; font-size: .88rem; color: var(--warn); }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; color: var(--ink); }
+
+/* Layout: a review bench. One card per posting slot; open a slot and work down it: idea, script, draft, post. */
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--text); padding-block: 18px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font: 800 1.7rem/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 800 1.25rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 600 .78rem/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin: 0; }
+p { margin: 0; }
+.sub { color: var(--soft); max-width: 62ch; }
+.meta { font-size: .84rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#status { font-size: .84rem; color: var(--soft); min-height: 1.3em; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.slot { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.slot .thumb { width: 72px; aspect-ratio: 9 / 16; border-radius: 8px; background: var(--stage); overflow: hidden; display: grid; place-items: center;
+  color: #9FACC4; font: 800 .8rem var(--display); }
+.slot .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.slot .when { font-size: .82rem; color: var(--soft); }
+.slot .name { font: 800 1.05rem/1.25 var(--display); margin: 2px 0 6px; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: .76rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--chip); }
+.pill.need { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.no { background: var(--bad-bg); color: var(--bad); }
+.back { align-self: flex-start; background: none; border: 0; padding: 6px 0; font-weight: 600; color: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.steps span { text-align: center; font-size: .78rem; font-weight: 600; padding: 6px 2px; border-radius: 8px; background: var(--chip); color: var(--soft); }
+.steps span.on { background: var(--ink); color: var(--bg); }
+.steps span.done { color: var(--good); background: var(--good-bg); }
+section.block { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.think { white-space: pre-wrap; }
+.idea { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.idea.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.idea .top { display: flex; gap: 10px; align-items: baseline; }
+.idea .num { font: 800 1.1rem var(--display); color: var(--accent); }
+.idea .t { font: 800 1rem/1.25 var(--display); overflow-wrap: anywhere; }
+.idea .hook { font-style: italic; }
+.idea .why, .idea .src { font-size: .88rem; color: var(--soft); overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 14px; font-weight: 600; min-height: 42px; }
+.btn.go { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.yes { background: var(--good); color: var(--panel); border-color: var(--good); }
+.btn.quiet { color: var(--soft); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.kept { background: var(--good-bg); color: var(--good); border-color: transparent; }
+textarea { width: 100%; min-height: 84px; resize: vertical; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+textarea.short { min-height: 84px; }
+pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); color: var(--soft); background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+.screen { width: min(100%, 300px); aspect-ratio: 9 / 16; max-width: 100%; margin: 0 auto; background: var(--stage); border-radius: 14px; overflow: hidden; }
+.screen video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--stage); }
+.banner { border-radius: 10px; padding: 10px 12px; font-weight: 600; }
+.banner.ok { background: var(--good-bg); color: var(--good); }
+.banner.need { background: var(--warn-bg); color: var(--warn); }
+.banner.no { background: var(--bad-bg); color: var(--bad); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: .9rem; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.post { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-width: 340px; margin: 0 auto; width: 100%; }
+.post .head { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+.post .ava { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 800 .8rem var(--display); flex: none; }
+.post .who { min-width: 0; line-height: 1.25; }
+.post .who b { display: block; overflow-wrap: anywhere; }
+.post .who small { color: var(--soft); }
+.post .media { position: relative; aspect-ratio: 4 / 5; background: var(--stage); }
+.post .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post .media::after { content: ""; position: absolute; left: 50%; top: 50%; margin: -14px 0 0 -9px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent rgba(255,255,255,.9); }
+.post .cap { padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; }
+.count { font-size: .82rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.count.over { color: var(--bad); font-weight: 600; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--soft); }
+.log b { color: var(--ink); font-weight: 600; }
+.empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 18px; color: var(--soft); }
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form class="gatebox" id="gateform" autocomplete="off">
+    <div class="eyebrow">Yale Landing</div>
+    <h1>Video studio</h1>
+    <p class="sub">Enter your PIN to continue. It is the same PIN as the numbers page.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <button class="btn go" type="submit">Unlock</button>
+    <div id="gatemsg" role="status" aria-live="polite"></div>
+  </form>
+</div>
+<div id="app" hidden>
+<div class="wrap">
+  <header class="stack" style="gap:6px">
+    <div class="row" style="justify-content:space-between"><h1>Video studio</h1><span class="row"><a class="btn" href="/analytics/">Numbers</a><button class="btn" id="lock" type="button">Lock</button></span></div>
+    <p class="sub">Two videos a week for Yale Landing. Pick the idea, fix the script, watch the draft, approve it. Nothing posts until you approve it here.</p>
+    <div class="meta" id="meta"></div>
+    <div id="status" role="status" aria-live="polite">Opening the studio…</div>
+  </header>
+
+  <main id="list" class="stack">
+    <div class="empty" id="empty">This week's videos show up here. Claude adds five ideas for each Tuesday and Thursday slot every Friday, then the script, then the draft.</div>
+    <div id="slots" class="stack"></div>
+    <section class="block" id="banksec" hidden>
+      <h3>Saved ideas</h3>
+      <p class="sub">Ideas you liked. Claude brings them back on a Friday while they still fit what is trending.</p>
+      <div id="bank" class="stack"></div>
+    </section>
+    <section class="block">
+      <h3>Note to Claude</h3>
+      <p class="sub">Anything about the videos in general: more unhinged, less cursing, a tenant to feature, a joke to try.</p>
+      <textarea id="gnote" class="short" placeholder="Type a note. It saves by itself."></textarea>
+    </section>
+  </main>
+
+  <main id="detail" class="stack" hidden></main>
+</div>
+
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var db = null, V = {}, A = {}, META = {}, cur = null, timers = {}, busy = {}, uncut = {}, net = 'instagram', BANK = [];
+  var NETS = [['instagram', 'Instagram', 'Reel'], ['facebook', 'Facebook', 'Reel'], ['x', 'X', 'Post']];
+  var STAGES = ['ideas', 'script', 'filming', 'draft', 'scheduled', 'posted'];
+  var STAGE_TXT = { ideas: 'Ideas ready', script: 'Script ready', filming: 'Filming', draft: 'Draft ready', scheduled: 'Scheduled', posted: 'Posted', skipped: 'Skipped' };
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function status(t) { $('status').textContent = t; }
+  function fit(t) { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, 84) + 'px'; }
+  function ans(id) { return A[id] || {}; }
+  function safeUrl(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+  function file(p) { return typeof p === 'string' && /^https:\/\/[a-z0-9]+\.cloudfront\.net\/[\w\/.-]+$/.test(p) ? p : ''; }
+
+  /* What this slot is waiting on from the person. */
+  function need(v) {
+    var a = ans(v.id);
+    if (v.stage === 'ideas' && !a.pick) return 'Pick an idea';
+    if (v.stage === 'draft' && v.draft && !(a.decision && a.decisionV === v.draft.v)) return 'Watch and approve';
+    return '';
+  }
+  function verdict(v) {
+    var a = ans(v.id);
+    if (!v.draft || !a.decision || a.decisionV !== v.draft.v) return null;
+    return a.decision;
+  }
+
+  /* ---------- saving: this device first, then the answers form, signed with the page key ---------- */
+  var SHEET = 'https://docs.google.com/spreadsheets/d/1R-Ga4631J_Ub1w4wUaBlPZv2m3I6gfre1i0458Ryw-k/gviz/tq?tqx=out:csv&headers=0';
+  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSetYSPZ0VgxC0QFyEH_zSJlLzZqNxzLSDx4BCmT5KjvJysrXw/formResponse', ENTRY = 'entry.7004821';
+  var KEEP = 'yl-numbers-key', LS = 'yl-studio-answers', KEYRAW = null, REV = '';
+  function bytes(b) { var s = atob(b), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function b64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function csv(text) { return text.split(/\r?\n/).filter(Boolean).map(function (line) { var out = [], re = /"((?:[^"]|"")*)"|([^,]+)/g, m;
+    while ((m = re.exec(line))) out.push((m[1] != null ? m[1].replace(/""/g, '"') : m[2]).replace(/^~/, '')); return out; }); }
+  function gunzip(buf) { var ds = new DecompressionStream('gzip'), w = ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close(); return new Response(ds.readable).arrayBuffer(); }
+  function sign(text) { return crypto.subtle.importKey('raw', KEYRAW, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    .then(function (k) { return crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)); }).then(function (s) { return hex(s).slice(0, 24); }); }
+  function save(id, patch, now) {
+    A[id] = Object.assign({}, A[id] || {}, patch, { at: new Date().toISOString() });
+    try { localStorage.setItem(LS, JSON.stringify(A)); } catch (e) {}
+    if (!KEYRAW) { status('Unlock the studio first.'); return; }
+    status('Saving…'); clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () {
+      var body = JSON.stringify({ id: id, a: A[id] });
+      sign(body).then(function (sig) { var fd = new URLSearchParams(); fd.set(ENTRY, sig + '.' + body);
+        return fetch(FORM, { method: 'POST', mode: 'no-cors', body: fd }); })
+        .then(function () { status('Sent. Claude picks it up on the next check.'); },
+              function () { status('That could not be sent. Check your connection and try again.'); });
+    }, now ? 0 : 1500);
+  }
+
+  /* ---------- list ---------- */
+  function drawList() {
+    var ids = Object.keys(V).sort(), box = $('slots'); box.textContent = '';
+    $('empty').hidden = ids.length > 0;
+    ids.forEach(function (id) {
+      var v = V[id], b = el('button', 'slot'); b.type = 'button';
+      var th = el('span', 'thumb'), poster = v.draft && file(v.draft.poster);
+      if (poster) { var im = el('img'); im.src = poster; im.alt = ''; th.appendChild(im); } else th.textContent = (v.label || id).slice(0, 3).toUpperCase();
+      var body = el('span'), pills = el('span', 'pills'), n = need(v), vd = verdict(v);
+      add(body, add(el('span', 'when'), document.createTextNode((v.label || id) + (v.postsAt ? ' · posts ' + v.postsAt : ''))),
+        el('div', 'name', v.title || 'Idea not picked yet'), pills);
+      pills.appendChild(el('span', 'pill', STAGE_TXT[v.stage] || v.stage || ''));
+      if (n) pills.appendChild(el('span', 'pill need', n));
+      if (vd === 'approve' && v.stage === 'draft') pills.appendChild(el('span', 'pill ok', 'You approved it'));
+      if (vd === 'changes') pills.appendChild(el('span', 'pill need', 'Changes asked'));
+      if (vd === 'reject') pills.appendChild(el('span', 'pill no', 'Rejected'));
+      add(b, th, body); b.addEventListener('click', function () { location.hash = '#slot-' + id; });
+      box.appendChild(b);
+    });
+    /* saved ideas: the ones Claude has filed, plus any just tapped */
+    var items = BANK.slice(), seen = {}; items.forEach(function (b) { seen[b.title] = 1; });
+    ids.forEach(function (id) { var k = ans(id).keep || []; (V[id].ideas || []).forEach(function (it) {
+      if (k.indexOf(it.n) >= 0 && !seen[it.title]) { seen[it.title] = 1; items.push({ title: it.title, hook: it.hook }); } }); });
+    var dropped = ans('general').drop || [];
+    items = items.filter(function (b) { return dropped.indexOf(b.title) < 0; });
+    $('banksec').hidden = !items.length; var bb = $('bank'); bb.textContent = '';
+    items.forEach(function (b) { var c = el('div', 'idea'); c.appendChild(el('div', 't', b.title || ''));
+      if (b.hook) c.appendChild(el('p', 'hook', '“' + b.hook + '”'));
+      var rm = el('button', 'btn quiet', 'Remove'); rm.type = 'button';
+      rm.addEventListener('click', function () { var d = (ans('general').drop || []).slice(); d.push(b.title); save('general', { drop: d }, true); draw(true); });
+      add(c, add(el('div', 'row'), rm)); bb.appendChild(c); });
+  }
+  function banked(title) { return BANK.some(function (b) { return b.title === title; }) && (ans('general').drop || []).indexOf(title) < 0; }
+
+  /* ---------- detail ---------- */
+  function block(title) { var s = el('section', 'block'); s.appendChild(el('h3', '', title)); return s; }
+  function drawDetail() {
+    var v = V[cur], d = $('detail'); d.textContent = '';
+    if (!v) { d.appendChild(el('div', 'empty', 'That video is not in the studio.')); return; }
+    var a = ans(v.id), back = el('button', 'back', '‹ All videos'); back.type = 'button';
+    back.addEventListener('click', function () { location.hash = ''; });
+    var steps = el('div', 'steps'), at = Math.max(0, STAGES.indexOf(v.stage));
+    [['Idea', 0], ['Script', 1], ['Draft', 3], ['Post', 4]].forEach(function (s, i, all) {
+      var sp = el('span', '', s[0]), nextAt = i + 1 < all.length ? all[i + 1][1] : 99;
+      if (at >= nextAt) sp.className = 'done'; else if (at >= s[1]) sp.className = 'on';
+      steps.appendChild(sp);
+    });
+    add(d, back, add(el('div', 'stack'), el('div', 'meta', (v.label || v.id) + (v.postsAt ? ' · posts ' + v.postsAt : '') + (v.series ? ' · ' + v.series : '')),
+      el('h2', '', v.title || 'Pick an idea for this slot')), steps);
+    var n = need(v); if (n) d.appendChild(el('div', 'banner need', 'Waiting on you: ' + n.toLowerCase() + '.'));
+
+    if (v.thinking) add(d, add(block('What I am thinking'), el('p', 'think', v.thinking)));
+
+    /* ideas */
+    if (v.ideas && v.ideas.length) {
+      var sec = block(v.picked ? 'The ideas' : 'Five ideas, best first');
+      v.ideas.forEach(function (it) {
+        var chosen = (a.pick || v.picked) === it.n, c = el('div', 'idea' + (chosen ? ' sel' : ''));
+        add(c, add(el('div', 'top'), el('span', 'num', String(it.n)), el('span', 't', it.title || '')));
+        if (it.hook) c.appendChild(el('p', 'hook', '“' + it.hook + '”'));
+        if (it.why) c.appendChild(el('p', 'why', it.why));
+        if (it.source) { var s = el('p', 'src', 'Where it comes from: '), u = safeUrl(it.url);
+          if (u) { var l = el('a', '', it.source); l.href = u; l.target = '_blank'; l.rel = 'noopener'; s.appendChild(l); } else s.appendChild(document.createTextNode(it.source));
+          c.appendChild(s); }
+        var r = el('div', 'row'), pb = el('button', 'btn' + (chosen ? ' go' : ''), chosen ? (a.pick === it.n ? 'Your pick' : 'Being made') : 'Pick this one'); pb.type = 'button';
+        pb.addEventListener('click', function () { save(v.id, { pick: it.n }, true); draw(true); });
+        r.appendChild(pb);
+        var kept = (a.keep || []).indexOf(it.n) >= 0 || banked(it.title), kb = el('button', 'btn' + (kept ? ' kept' : ''), kept ? 'Saved for later' : 'Save for later'); kb.type = 'button';
+        kb.addEventListener('click', function () { var k = (ans(v.id).keep || []).slice(), i = k.indexOf(it.n); if (i >= 0) k.splice(i, 1); else k.push(it.n); save(v.id, { keep: k }, true); draw(true); });
+        if (!chosen) r.appendChild(kb);
+        if (it.top) r.appendChild(el('span', 'pill ok', "Claude's top pick"));
+        c.appendChild(r); sec.appendChild(c);
+      });
+      d.appendChild(sec);
+    }
+
+    /* script */
+    if (v.script) {
+      var ss = block('Script'), ta = el('textarea'); ta.id = 'script-' + v.id; ta.value = a.script != null ? a.script : v.script;
+      ta.addEventListener('input', function () { save(v.id, { script: ta.value }); });
+      add(ss, el('p', 'sub', 'Change any line. Your wording goes into the next take. Curse words are bleeped in the edit.'), ta);
+      if (a.script != null && a.script !== v.script) {
+        var rs = el('button', 'btn quiet', 'Put back Claude\'s version'); rs.type = 'button';
+        rs.addEventListener('click', function () { save(v.id, { script: null }, true); draw(true); }); ss.appendChild(rs);
+      }
+      if (v.shots) add(ss, el('h3', '', 'What it looks like'), el('pre', 'shots', v.shots));
+      d.appendChild(ss);
+    }
+
+    /* draft */
+    if (v.draft && file(v.draft.file)) {
+      var ds = block('Draft, take ' + v.draft.v), scr = el('div', 'screen'), vid = el('video');
+      var hasUncut = file(v.draft.uncut), showUncut = hasUncut && uncut[v.id];
+      vid.controls = true; vid.playsInline = true; vid.preload = 'metadata'; vid.src = showUncut ? hasUncut : file(v.draft.file);
+      if (file(v.draft.poster)) vid.poster = file(v.draft.poster);
+      scr.appendChild(vid); ds.appendChild(scr);
+      if (hasUncut) { var tg = el('div', 'tabs'); [['Bleeped', false], ['Uncut', true]].forEach(function (o) {
+        var t = el('button', 'tab', o[0]); t.type = 'button'; t.setAttribute('aria-selected', String(!!uncut[v.id] === o[1]));
+        t.addEventListener('click', function () { uncut[v.id] = o[1]; draw(true); }); tg.appendChild(t); }); ds.appendChild(tg); }
+      if (v.draft.note) ds.appendChild(el('p', 'sub', v.draft.note));
+      var vd = verdict(v);
+      if (vd === 'approve') ds.appendChild(el('div', 'banner ok', v.stage === 'draft' ? 'You approved take ' + v.draft.v + '. It posts ' + (v.postsAt || 'at the slot time') + ' once Claude schedules it.' : 'Approved.'));
+      if (vd === 'changes') ds.appendChild(el('div', 'banner need', 'You asked for changes to take ' + v.draft.v + '. A new take is coming.'));
+      if (vd === 'reject') ds.appendChild(el('div', 'banner no', 'You rejected take ' + v.draft.v + '. It will not post.'));
+      if (v.stage === 'draft') {
+        var note = el('textarea', 'short'); note.id = 'note-' + v.id; note.placeholder = 'What should change? Needed for changes, optional otherwise.'; note.value = a.note || '';
+        note.addEventListener('input', function () { save(v.id, { note: note.value }); });
+        var row = el('div', 'row');
+        [['Approve this take', 'approve', 'btn yes'], ['Ask for changes', 'changes', 'btn'], ['Reject it', 'reject', 'btn quiet']].forEach(function (o) {
+          var b = el('button', o[2], o[0]); b.type = 'button';
+          b.addEventListener('click', function () {
+            if (o[1] === 'changes' && !note.value.trim()) { status('Say what should change, then tap Ask for changes.'); note.focus(); return; }
+            save(v.id, { decision: o[1], decisionV: v.draft.v, note: note.value }, true); draw(true);
+          }); row.appendChild(b); });
+        if (vd) { var un = el('button', 'btn quiet', 'Undo'); un.type = 'button';
+          un.addEventListener('click', function () { save(v.id, { decision: null, decisionV: null }, true); draw(true); }); row.appendChild(un); }
+        add(ds, note, row);
+      }
+      d.appendChild(ds);
+    }
+
+    /* post preview */
+    if (v.captions) {
+      var ps = block('How the post will look'), tabs = el('div', 'tabs');
+      NETS.forEach(function (nn) { var t = el('button', 'tab', nn[1]); t.type = 'button'; t.setAttribute('aria-selected', String(net === nn[0]));
+        t.addEventListener('click', function () { net = nn[0]; draw(true); }); tabs.appendChild(t); });
+      var mine = (a.captions || {})[net], text = mine != null ? mine : (v.captions[net] || ''), info = NETS.filter(function (x) { return x[0] === net; })[0];
+      var post = el('div', 'post'), head = el('div', 'head'), who = el('div', 'who'), media = el('div', 'media'), cap = el('div', 'cap');
+      add(who, el('b', '', (net === 'x' ? '@' : '') + (META.handle || 'yalelandingabq')), el('small', '', info[1] + ' ' + info[2] + ' · preview'));
+      add(head, el('span', 'ava', 'YL'), who);
+      if (v.draft && file(v.draft.poster)) { var pi = el('img'); pi.src = file(v.draft.poster); pi.alt = 'First frame of the video'; media.appendChild(pi); }
+      var cnt = el('div', 'count');
+      function paint(t) { cap.textContent = net === 'instagram' && t.length > 125 ? t.slice(0, 125) + '… more' : t;
+        cnt.textContent = t.length + (net === 'x' ? ' of 280 characters' : ' characters'); cnt.className = 'count' + (net === 'x' && t.length > 280 ? ' over' : ''); }
+      if (net === 'instagram') add(post, head, media, cap); else add(post, head, cap, media);
+      var ct = el('textarea', 'short'); ct.id = 'cap-' + net + '-' + v.id; ct.value = text; paint(text);
+      ct.addEventListener('input', function () { var c = Object.assign({}, ans(v.id).captions || {}); c[net] = ct.value; save(v.id, { captions: c }); paint(ct.value); });
+      add(ps, tabs, post, el('p', 'sub', 'This is a plain preview, close to how ' + info[1] + ' lays it out. Edit the words below.'), ct, cnt);
+      d.appendChild(ps);
+    }
+
+    if (v.posted) { var po = block('Posted'); po.appendChild(el('p', '', 'Went out ' + (v.posted.at || '') + '.'));
+      NETS.forEach(function (nn) { var u = safeUrl((v.posted.links || {})[nn[0]]); if (u) { var l = el('a', '', 'Open on ' + nn[1]); l.href = u; l.target = '_blank'; l.rel = 'noopener'; po.appendChild(l); } });
+      d.appendChild(po); }
+
+    if (v.log && v.log.length) { var ls = block('Activity'), lg = el('div', 'log');
+      v.log.slice().reverse().forEach(function (e) { var r = el('div'); add(r, el('b', '', (e.t || '') + '  '), document.createTextNode(e.text || '')); lg.appendChild(r); });
+      ls.appendChild(lg); d.appendChild(ls); }
+  }
+
+  /* Redraw, but never while someone is typing in a box (their text would jump). */
+  function draw(force) {
+    var m = [];
+    if (META.updated) m.push('Updated ' + META.updated);
+    if (META.credits != null) m.push(META.credits + ' Higgsfield credits left' + (META.resets ? ', reset ' + META.resets : ''));
+    var mb = $('meta'); mb.textContent = ''; m.forEach(function (t) { mb.appendChild(el('span', '', t)); });
+    var pu = safeUrl(META.planUrl); if (pu) { var pl = el('a', '', 'The content plan'); pl.href = pu; pl.target = '_blank'; pl.rel = 'noopener'; mb.appendChild(pl); }
+    var typing = document.activeElement && document.activeElement.tagName === 'TEXTAREA';
+    if (typing && !force) return;
+    var keep = typing ? document.activeElement.id : null;
+    $('list').hidden = !!cur; $('detail').hidden = !cur;
+    if (cur) drawDetail(); else drawList();
+    Array.prototype.forEach.call(document.querySelectorAll('textarea'), function (t) {
+      fit(t); if (!t.dataset.fit) { t.dataset.fit = '1'; t.addEventListener('input', function () { fit(t); }); } });
+    if (keep && $(keep)) $(keep).focus();
+  }
+  function route() { var h = location.hash.replace(/^#/, ''); cur = /^slot-/.test(h) ? h.slice(5) : null; draw(true); if (cur) window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', route);
+  $('gnote').addEventListener('input', function () { save('general', { note: $('gnote').value }); });
+
+  /* ---------- the store: the Studio tab of the numbers Sheet, opened with the same PIN ---------- */
+  function recall() { try { var v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch (e) { return null; } }
+  function sheet(q) { return fetch(SHEET + q + '&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nosheet'); return r.text(); }).then(csv); }
+  function loadState() {
+    return sheet('&sheet=Studio').then(function (rows) { var r = rows[0] || []; if (r[0] !== 'st1') throw new Error('nostudio');
+      return crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt'])
+        .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(r[2]) }, k, bytes(r.slice(3).join(''))); })
+        .then(gunzip).then(function (pt) { var S = JSON.parse(new TextDecoder().decode(pt)); S.rev = r[1]; return S; }); });
+  }
+  function apply(S) {
+    REV = S.rev; V = {}; Object.keys(S.videos || {}).forEach(function (k) { V[k] = Object.assign({}, S.videos[k], { id: k }); });
+    META = S.meta || {}; BANK = S.bank || [];
+    var remote = S.answers || {}, local = {}; try { local = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) {}
+    A = {}; Object.keys(remote).concat(Object.keys(local)).forEach(function (k) { var r = remote[k], l = local[k];
+      A[k] = l && (!r || String(l.at || '') > String(r.at || '')) ? l : r; });
+    if (A.general && document.activeElement !== $('gnote')) $('gnote').value = A.general.note || '';
+    status(''); draw();
+  }
+  function openWith(raw) { KEYRAW = raw; return loadState().then(function (S) { try { sessionStorage.setItem(KEEP, b64(raw)); } catch (e) {}
+    $('gate').hidden = true; $('app').hidden = false; apply(S); }); }
+  function connect() {
+    $('lock').addEventListener('click', function () { try { sessionStorage.removeItem(KEEP); } catch (e) {} location.reload(); });
+    $('gateform').addEventListener('submit', function (ev) { ev.preventDefault(); var pin = $('pin').value; if (!pin) return;
+      $('gatemsg').textContent = 'Opening…';
+      sheet('&gid=0').then(function (rows) { var h = rows[0] || []; if (h[0] !== 'yl3') throw new Error('nosheet');
+        return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
+          .then(function (km) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(h[3]), iterations: +h[1], hash: 'SHA-256' }, km, 256); }); })
+        .then(function (bits) { return openWith(new Uint8Array(bits)); })
+        .catch(function (e) { KEYRAW = null; $('pin').value = '';
+          $('gatemsg').textContent = /nosheet|nostudio|fetch/i.test(String(e && e.message || e)) ? 'The studio could not be reached. Try again in a minute.' : 'That PIN did not open it.'; });
+    });
+    var k = recall();
+    if (k) openWith(k).catch(function () { KEYRAW = null; $('gate').hidden = false; }); else $('gate').hidden = false;
+    /* live: look for a newer copy every 90 seconds while the page is open */
+    setInterval(function () { if (KEYRAW && !document.hidden) loadState().then(function (S) { if (S.rev !== REV) apply(S); }, function () {}); }, 90000);
+  }
+  route(); connect();
+})();
+</script>
+</body>
+</html>

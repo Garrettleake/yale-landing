@@ -30,7 +30,15 @@ img { max-width: 100%; }
 #pin { font: inherit; font-size: 1.2rem; letter-spacing: .2em; color: var(--ink); background: var(--stage);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
 #gatemsg { min-height: 1.3em; font-size: .88rem; color: var(--warn); }
-a.btn { text-decoration: none; display: inline-flex; align-items: center; color: var(--ink); }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+.modal { position: fixed; inset: 0; background: rgba(4, 12, 26, .82); display: grid; place-items: center; padding: 16px; z-index: 40; }
+.mbox { width: min(100%, 380px); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+  display: flex; flex-direction: column; gap: 10px; }
+.mbox h2 { margin: 0; }
+.mbox .btn { width: 100%; }
+.mbox .btn.big { min-height: 52px; font-size: 1.02rem; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mbox .btn.tiny { min-height: 34px; padding: 6px 10px; font-size: .8rem; font-weight: 500; }
+#whobtns { display: flex; flex-direction: column; gap: 8px; }
 
 /* Layout: a review bench. One card per posting slot; open a slot and work down it: idea, script, draft, post. */
 *, *::before, *::after { box-sizing: border-box; }
@@ -125,8 +133,8 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
 <div id="app" hidden>
 <div class="wrap">
   <header class="stack" style="gap:6px">
-    <div class="row" style="justify-content:space-between"><h1>Video studio</h1><span class="row"><a class="btn" href="/analytics/">Numbers</a><button class="btn" id="lock" type="button">Lock</button></span></div>
-    <p class="sub">Two videos a week for Yale Landing. Pick the idea, fix the script, watch the draft, approve it. Nothing posts until you approve it here.</p>
+    <div class="row" style="justify-content:space-between"><h1>Video studio</h1><span class="row"><a class="btn" href="/videos/">Preview page</a><a class="btn" href="/analytics/">Numbers</a><button class="btn" id="lock" type="button">Lock</button></span></div>
+    <p class="sub">Two videos a week for Yale Landing. Pick the idea, fix the script, watch the draft, approve it. Nothing posts until Garrett approves it here.</p>
     <div class="meta" id="meta"></div>
     <div id="status" role="status" aria-live="polite">Opening the studio…</div>
   </header>
@@ -150,6 +158,23 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
 </div>
 
 </div>
+<div class="modal" id="warn" role="dialog" aria-modal="true" aria-labelledby="warnq">
+  <div class="mbox">
+    <h2 id="warnq">This is the video editing page</h2>
+    <p class="sub">It is Garrett's workspace. Changes made here change what gets filmed and posted. If you only want to watch the videos, use the preview page.</p>
+    <a class="btn big" href="/videos/">Preview the videos</a>
+    <button class="btn quiet tiny" id="warnok" type="button">Open the studio anyway</button>
+  </div>
+</div>
+<div class="modal" id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whoq">
+  <div class="mbox">
+    <h2 id="whoq">Who is this?</h2>
+    <p class="sub" id="whosub"></p>
+    <div id="whobtns"></div>
+    <button class="btn quiet tiny" id="whocancel" type="button">Cancel</button>
+  </div>
+</div>
+
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -205,6 +230,15 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
     }, now ? 0 : 1500);
   }
 
+  /* ---------- who is deciding: asked on every approve, change request or reject ---------- */
+  function askWho(what, done) {
+    $('whosub').textContent = what + '. Only an approval from Garrett puts a video on the schedule.';
+    var box = $('whobtns'); box.textContent = '';
+    ['Garrett', 'Ted', 'Vernon', 'Betty'].forEach(function (w) { var b = el('button', 'btn', w); b.type = 'button';
+      b.addEventListener('click', function () { $('who').hidden = true; done(w); }); box.appendChild(b); });
+    $('who').hidden = false; box.firstChild.focus();
+  }
+
   /* ---------- list ---------- */
   function drawList() {
     var ids = Object.keys(V).sort(), box = $('slots'); box.textContent = '';
@@ -218,7 +252,7 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
         el('div', 'name', v.title || 'Idea not picked yet'), pills);
       pills.appendChild(el('span', 'pill', STAGE_TXT[v.stage] || v.stage || ''));
       if (n) pills.appendChild(el('span', 'pill need', n));
-      if (vd === 'approve' && v.stage === 'draft') pills.appendChild(el('span', 'pill ok', 'You approved it'));
+      if (vd === 'approve' && v.stage === 'draft') pills.appendChild(el('span', 'pill ok', (ans(v.id).by || 'Garrett') + ' approved it'));
       if (vd === 'changes') pills.appendChild(el('span', 'pill need', 'Changes asked'));
       if (vd === 'reject') pills.appendChild(el('span', 'pill no', 'Rejected'));
       add(b, th, body); b.addEventListener('click', function () { location.hash = '#slot-' + id; });
@@ -306,9 +340,9 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
         t.addEventListener('click', function () { uncut[v.id] = o[1]; draw(true); }); tg.appendChild(t); }); ds.appendChild(tg); }
       if (v.draft.note) ds.appendChild(el('p', 'sub', v.draft.note));
       var vd = verdict(v);
-      if (vd === 'approve') ds.appendChild(el('div', 'banner ok', v.stage === 'draft' ? 'You approved take ' + v.draft.v + '. It posts ' + (v.postsAt || 'at the slot time') + ' once Claude schedules it.' : 'Approved.'));
-      if (vd === 'changes') ds.appendChild(el('div', 'banner need', 'You asked for changes to take ' + v.draft.v + '. A new take is coming.'));
-      if (vd === 'reject') ds.appendChild(el('div', 'banner no', 'You rejected take ' + v.draft.v + '. It will not post.'));
+      if (vd === 'approve') ds.appendChild(el('div', 'banner ok', v.stage !== 'draft' ? 'Approved.' : a.by && a.by !== 'Garrett' ? a.by + ' approved take ' + v.draft.v + '. It still needs Garrett to approve it before it posts.' : 'Garrett approved take ' + v.draft.v + '. It posts ' + (v.postsAt || 'at the slot time') + ' once Claude schedules it.'));
+      if (vd === 'changes') ds.appendChild(el('div', 'banner need', (a.by || 'Garrett') + ' asked for changes to take ' + v.draft.v + '. A new take is coming.'));
+      if (vd === 'reject') ds.appendChild(el('div', 'banner no', (a.by || 'Garrett') + ' rejected take ' + v.draft.v + '. It will not post.'));
       if (v.stage === 'draft') {
         var note = el('textarea', 'short'); note.id = 'note-' + v.id; note.placeholder = 'What should change? Needed for changes, optional otherwise.'; note.value = a.note || '';
         note.addEventListener('input', function () { save(v.id, { note: note.value }); });
@@ -317,10 +351,10 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
           var b = el('button', o[2], o[0]); b.type = 'button';
           b.addEventListener('click', function () {
             if (o[1] === 'changes' && !note.value.trim()) { status('Say what should change, then tap Ask for changes.'); note.focus(); return; }
-            save(v.id, { decision: o[1], decisionV: v.draft.v, note: note.value }, true); draw(true);
+            askWho(o[0], function (by) { save(v.id, { decision: o[1], decisionV: v.draft.v, note: note.value, by: by }, true); draw(true); });
           }); row.appendChild(b); });
         if (vd) { var un = el('button', 'btn quiet', 'Undo'); un.type = 'button';
-          un.addEventListener('click', function () { save(v.id, { decision: null, decisionV: null }, true); draw(true); }); row.appendChild(un); }
+          un.addEventListener('click', function () { save(v.id, { decision: null, decisionV: null, by: null }, true); draw(true); }); row.appendChild(un); }
         add(ds, note, row);
       }
       d.appendChild(ds);
@@ -411,6 +445,8 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
     /* live: look for a newer copy every 90 seconds while the page is open */
     setInterval(function () { if (KEYRAW && !document.hidden) loadState().then(function (S) { if (S.rev !== REV) apply(S); }, function () {}); }, 90000);
   }
+  $('warnok').addEventListener('click', function () { $('warn').hidden = true; });
+  $('whocancel').addEventListener('click', function () { $('who').hidden = true; });
   route(); connect();
 })();
 </script>

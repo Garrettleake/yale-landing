@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Video previews | Yale Landing</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Private page.">
+<meta name="theme-color" content="#0B1B33">
+
+<link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #0B1B33; --panel: #11274A; --ink: #FFFFFF; --soft: #A6B3CB; --line: #27406A; --accent: #D2AC55;
+  --accent-ink: #0B1B33; --chip: #193463; --good: #6FE3A1; --good-bg: #123A33; --warn: #F0B36B; --warn-bg: #3A2D17;
+  --bad: #FF8A96; --bad-bg: #3B1D2A; --stage: #081529; color-scheme: dark;
+  --display: "Archivo", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --text: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--text); -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 22px 16px 80px; }
+.eyebrow { font: 600 .72rem/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+h1 { font: 800 1.7rem/1.15 var(--display); margin: 6px 0 0; }
+h2 { font: 800 1.15rem/1.2 var(--display); margin: 34px 0 4px; }
+h3 { font: 600 1.02rem/1.3 var(--text); margin: 0; }
+.sub { color: var(--soft); margin: 4px 0 0; font-size: .93rem; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 .9rem/1 var(--text); color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: 10px; padding: 11px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.btn:hover { border-color: var(--soft); }
+.btn:focus-visible, video:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { min-height: 36px; padding: 8px 12px; font-size: .82rem; }
+.btn.yes { background: var(--good-bg); border-color: var(--good); color: var(--good); flex: 1; }
+.btn.no { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); flex: 1; }
+.note { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
+  padding: 12px 14px; margin: 18px 0 0; font-size: .95rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.screen { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; aspect-ratio: 9 / 16; width: 100%; max-width: 330px; margin: 0 auto; }
+.screen video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.screen .play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color: var(--ink); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: 600 .95rem/1.3 var(--text); padding: 16px; text-align: center; }
+.screen .play .tri { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; }
+.screen .play .tri::before { content: ""; border-left: 20px solid var(--accent); border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 6px; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font: 600 .72rem/1 var(--text); padding: 5px 8px; border-radius: 999px; background: var(--chip); color: var(--soft); }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.said { font-size: .88rem; color: var(--soft); min-height: 1.4em; }
+.said b.ok { color: var(--good); font-weight: 600; } .said b.bad { color: var(--bad); font-weight: 600; }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font: 600 .9rem/1.3 var(--text);
+  padding: 10px 16px; border-radius: 999px; max-width: calc(100vw - 32px); text-align: center; z-index: 30; }
+#gate { min-height: 70vh; display: grid; place-items: center; padding: 16px; }
+.gatebox { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+#pin { font: inherit; font-size: 1.2rem; letter-spacing: .2em; color: var(--ink); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+#gatemsg { min-height: 1.3em; font-size: .88rem; color: var(--warn); }
+.modal { position: fixed; inset: 0; background: rgba(4, 12, 26, .78); display: grid; place-items: center; padding: 16px; z-index: 40; }
+.mbox { width: min(100%, 360px); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.mbox h2 { margin: 0; }
+.mbox .btn { width: 100%; font-size: 1rem; min-height: 50px; }
+.mbox .btn.small { min-height: 38px; font-size: .85rem; font-weight: 500; color: var(--soft); }
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form class="gatebox" id="gateform" autocomplete="off">
+    <div class="eyebrow">Yale Landing</div>
+    <h1>Video previews</h1>
+    <p class="sub">Enter your PIN to continue. It is the same PIN as the numbers page.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <button class="btn go" type="submit">Unlock</button>
+    <div id="gatemsg" role="status" aria-live="polite"></div>
+  </form>
+</div>
+<div id="app" hidden>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Yale Landing</div>
+      <h1>Video previews</h1>
+    </div>
+    <span class="row"><a class="btn small" href="/analytics/">Numbers</a><button class="btn small" id="lock" type="button">Lock</button></span>
+  </div>
+  <p class="note">Watch each video and tap <b>Accept</b> or <b>Decline</b>. You do not have to answer. If nobody does, Vernon and Betty look each video over to make sure it is okay to post.</p>
+
+  <section id="aisec" hidden>
+    <h2>Posting next</h2>
+    <p class="sub">Short videos for Instagram and Facebook, made with AI. Two go out a week, Tuesday and Thursday.</p>
+    <div class="grid" id="ai"></div>
+  </section>
+
+  <section id="cutsec" hidden>
+    <h2>Filmed at Yale Landing</h2>
+    <p class="sub">Garrett filmed these at the center in late November. These are first cuts: the voiceover still has to be recorded.</p>
+    <div class="grid" id="cuts"></div>
+  </section>
+
+  <p class="sub" id="empty" hidden>No videos are ready to preview yet.</p>
+</div>
+</div>
+<div class="modal" id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whoq">
+  <div class="mbox">
+    <h2 id="whoq">Who is this?</h2>
+    <p class="sub" id="whosub"></p>
+    <div id="whobtns" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button class="btn small" id="whocancel" type="button">Cancel</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function () {
+  'use strict';
+  var SHEET = 'https://docs.google.com/spreadsheets/d/1R-Ga4631J_Ub1w4wUaBlPZv2m3I6gfre1i0458Ryw-k/gviz/tq?tqx=out:csv&headers=0';
+  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSetYSPZ0VgxC0QFyEH_zSJlLzZqNxzLSDx4BCmT5KjvJysrXw/formResponse', ENTRY = 'entry.7004821';
+  var BINS = '/assets/data/videos/';
+  var KEEP = 'yl-numbers-key', LS = 'yl-video-reviews', PEOPLE = ['Ted', 'Vernon', 'Betty'];
+  var KEYRAW = null, REV = '', S = null, MINE = {}, blobs = {}, lines = {}, toastT = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function toast(t) { var b = $('toast'); b.textContent = t; b.hidden = !t; clearTimeout(toastT); if (t) toastT = setTimeout(function () { b.hidden = true; }, 5000); }
+  function bytes(b) { var s = atob(b), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function b64(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function csv(text) { return text.split(/\r?\n/).filter(Boolean).map(function (line) { var out = [], re = /"((?:[^"]|"")*)"|([^,]+)/g, m;
+    while ((m = re.exec(line))) out.push((m[1] != null ? m[1].replace(/""/g, '"') : m[2]).replace(/^~/, '')); return out; }); }
+  function gunzip(buf) { var ds = new DecompressionStream('gzip'), w = ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close(); return new Response(ds.readable).arrayBuffer(); }
+  function sign(text) { return crypto.subtle.importKey('raw', KEYRAW, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    .then(function (k) { return crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)); }).then(function (s) { return hex(s).slice(0, 24); }); }
+  function link(p) { return typeof p === 'string' && /^https:\/\/[a-z0-9]+\.cloudfront\.net\/[\w\/.-]+$/.test(p) ? p : ''; }
+
+  /* ---------- the store: the Studio tab of the numbers Sheet, opened with the same PIN ---------- */
+  function recall() { try { var v = sessionStorage.getItem(KEEP); return v ? bytes(v) : null; } catch (e) { return null; } }
+  function sheet(q) { return fetch(SHEET + q + '&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nosheet'); return r.text(); }).then(csv); }
+  function loadState() {
+    return sheet('&sheet=Studio').then(function (rows) { var r = rows[0] || []; if (r[0] !== 'st1') throw new Error('nostudio');
+      return crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt'])
+        .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(r[2]) }, k, bytes(r.slice(3).join(''))); })
+        .then(gunzip).then(function (pt) { var st = JSON.parse(new TextDecoder().decode(pt)); st.rev = r[1]; return st; }); });
+  }
+
+  /* ---------- answers: this device first, then the answers form, signed with the page key ---------- */
+  function said(vid, take) {             /* who has answered for this video (and this take of it) */
+    var out = {}, r = (S.reviews || {})[vid] || {};
+    Object.keys(r).forEach(function (w) { out[w] = r[w]; });
+    PEOPLE.forEach(function (w) { var m = MINE['r/' + vid + '/' + w]; if (m && (!out[w] || String(m.at || '') > String(out[w].at || ''))) out[w] = m; });
+    Object.keys(out).forEach(function (w) { if ((out[w].take || null) !== (take || null)) delete out[w]; });
+    return out;
+  }
+  function paint(vid, take) {
+    var box = lines[vid]; if (!box) return; box.textContent = '';
+    var s = said(vid, take), names = Object.keys(s).sort();
+    if (!names.length) { box.textContent = 'No answers yet.'; return; }
+    names.forEach(function (w, i) { if (i) box.appendChild(document.createTextNode(' · '));
+      var ok = s[w].v === 'accept'; box.appendChild(el('b', ok ? 'ok' : 'bad', w + (ok ? ' accepted' : ' declined'))); });
+  }
+  function answer(vid, take, title, verdict, who) {
+    var id = 'r/' + vid + '/' + who, a = { v: verdict, take: take || null, title: title, at: new Date().toISOString() };
+    MINE[id] = a; try { localStorage.setItem(LS, JSON.stringify(MINE)); } catch (e) {}
+    paint(vid, take); toast('Saving…');
+    var body = JSON.stringify({ id: id, a: a });
+    sign(body).then(function (sig) { var fd = new URLSearchParams(); fd.set(ENTRY, sig + '.' + body);
+      return fetch(FORM, { method: 'POST', mode: 'no-cors', body: fd }); })
+      .then(function () { toast('Saved. Thank you, ' + who + '.'); }, function () { toast('That could not be sent. Check your connection and try again.'); });
+  }
+  function ask(verdict, done) {
+    $('whosub').textContent = verdict === 'accept' ? 'You are accepting this video.' : 'You are declining this video.';
+    var box = $('whobtns'); box.textContent = '';
+    PEOPLE.forEach(function (w) { var b = el('button', 'btn', w); b.type = 'button';
+      b.addEventListener('click', function () { $('who').hidden = true; done(w); }); box.appendChild(b); });
+    $('who').hidden = false; box.firstChild.focus();
+  }
+  function buttons(card, vid, take, title) {
+    var row = el('div', 'row'), y = el('button', 'btn yes', 'Accept'), n = el('button', 'btn no', 'Decline'); y.type = n.type = 'button';
+    y.addEventListener('click', function () { ask('accept', function (w) { answer(vid, take, title, 'accept', w); }); });
+    n.addEventListener('click', function () { ask('decline', function (w) { answer(vid, take, title, 'decline', w); }); });
+    row.appendChild(y); row.appendChild(n); card.appendChild(row);
+    var line = el('div', 'said'); lines[vid] = line; card.appendChild(line); paint(vid, take);
+  }
+
+  /* ---------- the page ---------- */
+  function draw() {
+    lines = {};
+    var ai = $('ai'), cuts = $('cuts'); ai.textContent = ''; cuts.textContent = '';
+    var vids = Object.keys(S.videos || {}).sort().map(function (k) { var v = S.videos[k]; v.id = k; return v; })
+      .filter(function (v) { return v.draft && link(v.draft.file) && v.stage !== 'skipped'; });
+    vids.forEach(function (v) {
+      var card = el('div', 'card'), a = (S.answers || {})[v.id] || {};
+      card.appendChild(el('h3', '', v.title || 'Video'));
+      var pills = el('div', 'pills');
+      pills.appendChild(el('span', 'pill', v.stage === 'posted' ? 'Posted' : (v.stage === 'scheduled' ? 'Scheduled: ' : 'Planned: ') + (v.postsAt || '')));
+      pills.appendChild(el('span', 'pill', 'Made with AI'));
+      if (a.decision === 'approve' && a.decisionV === v.draft.v) pills.appendChild(el('span', 'pill ok', 'Garrett approved'));
+      card.appendChild(pills);
+      var scr = el('div', 'screen'), vid = document.createElement('video');
+      vid.controls = true; vid.playsInline = true; vid.preload = 'metadata'; vid.src = link(v.draft.file) + '#t=0.1';
+      scr.appendChild(vid); card.appendChild(scr);
+      buttons(card, v.id, v.draft.v, v.title || '');
+      ai.appendChild(card);
+    });
+    (S.cuts || []).forEach(function (c) {
+      var card = el('div', 'card');
+      card.appendChild(el('h3', '', c.title || 'Video'));
+      var pills = el('div', 'pills');
+      pills.appendChild(el('span', 'pill', 'First cut' + (c.secs ? ', about ' + c.secs + ' seconds' : '')));
+      pills.appendChild(el('span', 'pill', 'Voiceover to come'));
+      card.appendChild(pills);
+      var scr = el('div', 'screen'), play = el('button', 'play'); play.type = 'button';
+      play.appendChild(el('span', 'tri')); var cap = el('span', '', 'Tap to watch'); play.appendChild(cap);
+      play.addEventListener('click', function () {
+        if (!/^[\w-]+$/.test(c.file || '')) return;
+        cap.textContent = 'Loading…';
+        (blobs[c.file] || (blobs[c.file] = fetch(BINS + c.file + '.bin').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .then(function (buf) { return crypto.subtle.importKey('raw', KEYRAW, 'AES-GCM', false, ['decrypt'])
+            .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12)); }); })
+          .then(function (mp4) { return URL.createObjectURL(new Blob([mp4], { type: 'video/mp4' })); })))
+          .then(function (u) { var vid = document.createElement('video'); vid.controls = true; vid.playsInline = true; vid.src = u;
+            scr.textContent = ''; scr.appendChild(vid); var p = vid.play(); if (p && p.catch) p.catch(function () {}); },
+            function () { blobs[c.file] = null; cap.textContent = 'That video could not be loaded. Tap to try again.'; });
+      });
+      scr.appendChild(play); card.appendChild(scr);
+      buttons(card, c.id, null, c.title || '');
+      cuts.appendChild(card);
+    });
+    $('aisec').hidden = !vids.length; $('cutsec').hidden = !(S.cuts || []).length;
+    $('empty').hidden = !!(vids.length || (S.cuts || []).length);
+  }
+  function playing() { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused && !v.ended; }); }
+  function apply(st) { S = st; REV = st.rev; try { MINE = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { MINE = {}; } draw(); }
+  function openWith(raw) { KEYRAW = raw; return loadState().then(function (st) { try { sessionStorage.setItem(KEEP, b64(raw)); } catch (e) {}
+    $('gate').hidden = true; $('app').hidden = false; apply(st); }); }
+
+  $('whocancel').addEventListener('click', function () { $('who').hidden = true; });
+  $('who').addEventListener('click', function (e) { if (e.target === $('who')) $('who').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('who').hidden = true; });
+  $('lock').addEventListener('click', function () { try { sessionStorage.removeItem(KEEP); } catch (e) {} location.reload(); });
+  $('gateform').addEventListener('submit', function (ev) { ev.preventDefault(); var pin = $('pin').value; if (!pin) return;
+    $('gatemsg').textContent = 'Opening…';
+    sheet('&gid=0').then(function (rows) { var h = rows[0] || []; if (h[0] !== 'yl3') throw new Error('nosheet');
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
+        .then(function (km) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(h[3]), iterations: +h[1], hash: 'SHA-256' }, km, 256); }); })
+      .then(function (bits) { return openWith(new Uint8Array(bits)); })
+      .catch(function (e) { KEYRAW = null; $('pin').value = '';
+        $('gatemsg').textContent = /nosheet|nostudio|fetch/i.test(String(e && e.message || e)) ? 'The videos could not be reached. Try again in a minute.' : 'That PIN did not open it.'; });
+  });
+  var k = recall();
+  if (k) openWith(k).catch(function () { KEYRAW = null; $('gate').hidden = false; }); else $('gate').hidden = false;
+  /* live: look for a newer copy every 90 seconds, but never while a video is playing or the name question is open */
+  setInterval(function () { if (KEYRAW && !document.hidden && !playing() && $('who').hidden) loadState().then(function (st) { if (st.rev !== REV) apply(st); }, function () {}); }, 90000);
+})();
+</script>
+</body>
+</html>

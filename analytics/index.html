@@ -137,7 +137,8 @@ footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
     </div>
     <div style="text-align:right">
       <div class="mono" id="updated"></div>
-      <a class="btn" id="studio" href="/studio/" style="margin-top:6px;margin-right:6px;text-decoration:none;display:inline-block">Video studio</a>
+      <a class="btn on" id="previews" href="/videos/" style="margin-top:6px;margin-right:6px;text-decoration:none;display:inline-block;font-size:.95rem;padding:9px 16px">Preview videos</a>
+      <a class="btn" id="studio" href="/studio/" style="margin-top:6px;margin-right:6px;text-decoration:none;display:inline-block;font-size:.72rem;padding:4px 8px;color:var(--mut,inherit);opacity:.8">Studio</a>
       <button class="btn" id="lock" type="button" style="margin-top:6px">Lock</button>
     </div>
   </header>
@@ -255,6 +256,7 @@ footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
   <section id="videosec" hidden>
     <h2>Videos in progress</h2>
     <p class="sub" id="vmsg">Tap a video to watch the current cut.</p>
+    <p class="sub"><a href="/videos/" style="color:inherit;text-decoration:underline">See every video on the preview page</a>, where you can accept or decline each one.</p>
     <div class="vids" id="vids"></div>
     <div class="vplayer" id="vplayer" hidden><video id="video" controls playsinline></video></div>
   </section>

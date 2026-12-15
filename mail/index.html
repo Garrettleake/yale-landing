@@ -78,10 +78,12 @@ textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent)
 .q { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .q .tx { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
 .q .by { font-size: .85rem; color: var(--soft); }
+/* reduced motion (Dec 15, 2026) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
-<div id="gate" hidden>
+<div id="gate" role="main" hidden>
   <form class="gatebox" id="gateform" autocomplete="off">
     <div class="eyebrow">Yale Landing</div>
     <h1>Emails</h1>
@@ -91,7 +93,7 @@ textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent)
     <div id="gatemsg" role="status" aria-live="polite"></div>
   </form>
 </div>
-<div id="app" hidden>
+<div id="app" role="main" hidden>
 <div class="wrap">
   <div class="top">
     <div>

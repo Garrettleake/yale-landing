@@ -607,7 +607,7 @@ a.card:hover .card__media img { transform: scale(1.03); }
 /* ---------- Available spaces ---------- */
 .space-grid {
   display: grid; gap: 1.5rem; margin: 2.75rem 0 2.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 }
 .space-card {
   border: 1px solid rgba(255,255,255,.22); display: flex; flex-direction: column;
@@ -781,7 +781,7 @@ a.card:hover .card__media img { transform: scale(1.03); }
 }
 
 /* ---------- Big restaurant cards ---------- */
-.eat-grid { display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.eat-grid { display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .eat-card {
   display: flex; flex-direction: column; background: var(--white);
   border: 1px solid var(--line); text-decoration: none; color: inherit;
@@ -972,7 +972,7 @@ a.card:hover .card__media img { transform: scale(1.03); }
 
 /* ---------- Lease page: property facts + FAQ ---------- */
 .facts-table {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 0 2.5rem; margin-top: 2rem;
 }
 .facts-table > div {
@@ -1065,4 +1065,81 @@ html.dir-open { overflow: hidden; }
     max-width: none; padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     transform: translateY(100%);
   }
+}
+
+
+/* ---------- Accessibility pass (Dec 15, 2026) ----------
+   Checked against WCAG 2.1 AA with axe and a keyboard walk. Keep these rules
+   when restyling: text contrast of at least 4.5 to 1, a focus outline that
+   shows on dark areas, tap targets of 24px or more, nothing wider than a
+   320px screen, and a closed phone menu that the Tab key skips. */
+
+/* Dim text that measured under 4.5 to 1 */
+.brand-rule, .logo-mark--text { color: var(--gray); }
+.footer-brand .brand-rule, .footer-brand .brand-kicker { color: rgba(255,255,255,.62); }
+.site-footer h4, .site-footer .footer-h { color: rgba(255,255,255,.62); }
+.footer-bottom { color: rgba(255,255,255,.62); }
+.lease-aerial figcaption, .lease-plan figcaption, .lease-banner figcaption { color: rgba(255,255,255,.66); }
+
+/* The rendering disclaimer was white text on a white page on the space pages.
+   Dark gray on light sections, light on the navy ones. */
+.disclaimer { color: var(--gray); }
+.band-dark .disclaimer, .lease-panel .disclaimer, .lease-strip .disclaimer,
+.stat-strip .disclaimer, .site-footer .disclaimer { color: rgba(255,255,255,.62); }
+
+/* Words on photos: the dark wash stays strong enough under the text, and the
+   small credit lines get their own backing */
+.hero__media::after {
+  background: linear-gradient(105deg, rgba(20,16,15,.82) 0%, rgba(20,16,15,.68) 58%, rgba(20,16,15,.4) 100%);
+}
+.page-hero__media::after {
+  background: linear-gradient(100deg, rgba(20,16,15,.86) 0%, rgba(20,16,15,.68) 64%, rgba(20,16,15,.4) 100%);
+}
+@media (max-width: 900px) {
+  .hero__media::after, .page-hero__media::after { background: rgba(20,16,15,.7); }
+}
+.breadcrumbs { color: rgba(255,255,255,.88); }
+.concept figcaption {
+  padding-top: 2.4rem;
+  background: linear-gradient(to top, rgba(20,16,15,.94) 0%, rgba(20,16,15,.82) 68%, transparent 100%);
+}
+.concept figcaption small { color: rgba(255,255,255,.85); }
+.page-hero__credit, .hero__credit, .feature__credit {
+  color: #fff; background: rgba(11,27,51,.74); padding: .2rem .45rem; text-shadow: none;
+}
+
+/* Footer column titles are h2 and the home page info labels are h3, so the
+   heading levels never skip. They keep the small label look they had as h4. */
+.site-footer .footer-h {
+  font-size: .66rem; letter-spacing: .2em; text-transform: uppercase;
+  margin-bottom: 1.1rem; font-weight: 500;
+}
+.info-block h3 {
+  font-size: .66rem; letter-spacing: .19em; text-transform: uppercase;
+  color: var(--gray); margin-bottom: .5rem; font-weight: 500;
+}
+
+/* Keyboard focus: the red outline is under 3 to 1 on navy, so dark areas get white */
+.band-dark :focus-visible, .hero :focus-visible, .page-hero :focus-visible,
+.stat-strip :focus-visible, .lease-panel :focus-visible, .lease-strip :focus-visible,
+.site-footer :focus-visible { outline-color: #fff; }
+
+/* A control reached with Shift+Tab stops a little below the fixed bar, so its outline is not cut off */
+html.hdr-fixed { scroll-padding-top: calc(var(--hdr-c, 0px) + 12px); }
+
+/* Tap targets of at least 24px */
+.site-footer li a, .footer-brand p a { display: inline-block; padding: .1rem 0; }
+.info-block p a { display: inline-block; }
+.footer-legal a { padding-top: .25rem; }
+.see-all { display: inline-block; padding: .15rem 0; }
+.hours-board__row a { display: inline-block; padding: .25rem 0; }
+
+/* Long web addresses in the legal text wrap inside a narrow screen */
+.legal a { overflow-wrap: anywhere; }
+
+/* Phone menu: when it is closed the links are hidden from the Tab key and
+   from screen readers, not just squeezed to zero height */
+@media (max-width: 900px) {
+  .site-nav { visibility: hidden; transition: max-height .3s ease, visibility 0s linear .3s; }
+  .site-nav.is-open { visibility: visible; transition: max-height .3s ease, visibility 0s; }
 }

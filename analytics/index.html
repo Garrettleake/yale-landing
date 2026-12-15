@@ -112,11 +112,15 @@ footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.two section{margin-bottom:16px}.twowrap{margin-bottom:0}}
 @media(max-width:600px){.mini{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.kpi .v{font-size:1.25rem}th,td{padding:6px 5px;font-size:.78rem}th:first-child,td:first-child{min-width:150px}table.nar th:first-child,table.nar td:first-child,table.rep th:first-child,table.rep td:first-child{min-width:0}}
+/* keyboard focus (Dec 15, 2026) */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,video:focus-visible,[tabindex]:focus-visible,#pin:focus-visible{outline:2px solid #D2AC55;outline-offset:2px}
+/* reduced motion (Dec 15, 2026) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
 
-<div id="gate">
+<div id="gate" role="main">
   <form class="gatebox" id="gateform" autocomplete="off">
     <div class="mono">Yale Landing</div>
     <h1>Analytics</h1>
@@ -129,7 +133,7 @@ footer{color:var(--mut);font-size:.76rem;margin-top:22px;text-align:center}
   </form>
 </div>
 
-<div id="app" class="wrap" hidden>
+<div id="app" role="main" class="wrap" hidden>
   <header class="top">
     <div>
       <div class="mono">Yale Landing</div>

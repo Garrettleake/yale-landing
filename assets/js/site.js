@@ -2,6 +2,15 @@
 (function () {
   "use strict";
 
+  // Used by the accessibility pass at the bottom of this file.
+  var markNewTab = function (root) {
+    root.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+      if (a.hasAttribute("aria-describedby")) return;
+      if (/google\.[a-z.]+\/maps/i.test(a.getAttribute("href") || "") && !a.closest(".dir-sheet")) return;
+      a.setAttribute("aria-describedby", "new-tab-note");
+    });
+  };
+
   // Mobile nav
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
@@ -115,6 +124,7 @@
         '<button type="button" class="dir-sheet__cancel">Cancel</button>' +
       '</div>';
     document.body.appendChild(sheet);
+    markNewTab(sheet);
     sheet.addEventListener("click", function (e) {
       if (e.target === sheet || e.target.closest(".dir-sheet__cancel")) closeSheet();
       else if (e.target.closest(".dir-sheet__opt")) setTimeout(closeSheet, 50);
@@ -204,6 +214,7 @@
           '<button type="button" class="dir-sheet__cancel">Cancel</button>' +
         '</div>';
       document.body.appendChild(revSheet);
+      markNewTab(revSheet);
       revSheet.addEventListener("click", function (e) {
         if (e.target === revSheet || e.target.closest(".dir-sheet__cancel")) closeRev();
         else if (e.target.closest(".dir-sheet__opt")) setTimeout(closeRev, 50);
@@ -329,6 +340,29 @@
     track("site_click", p);
     if (also) track(also, p);
   }, true);
+
+  // Accessibility pass (Dec 15, 2026)
+  // Phone menu: Escape closes it and puts focus back on the Menu button.
+  if (toggle && nav) {
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  // Links that open a new tab say so to screen readers. The note is attached
+  // with aria-describedby, so the link's own words (and the label the tap
+  // counter records) stay exactly as written. Map links on the page are left
+  // out: they open the directions menu, not a tab.
+  var tabNote = document.createElement("span");
+  tabNote.id = "new-tab-note";
+  tabNote.hidden = true;
+  tabNote.textContent = "Opens in a new tab";
+  document.body.appendChild(tabNote);
+  markNewTab(document);
 
   // Footer year
   document.querySelectorAll("[data-year]").forEach(function (el) {

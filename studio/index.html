@@ -117,10 +117,12 @@ pre.shots { margin: 0; white-space: pre-wrap; font: 400 .88rem/1.5 var(--text); 
 .log { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--soft); }
 .log b { color: var(--ink); font-weight: 600; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 18px; color: var(--soft); }
+/* reduced motion (Dec 15, 2026) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
-<div id="gate" hidden>
+<div id="gate" role="main" hidden>
   <form class="gatebox" id="gateform" autocomplete="off">
     <div class="eyebrow">Yale Landing</div>
     <h1>Video studio</h1>

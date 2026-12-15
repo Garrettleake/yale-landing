@@ -71,10 +71,12 @@ section { scroll-margin-top: 12px; }
 .mbox h2 { margin: 0; }
 .mbox .btn { width: 100%; font-size: 1rem; min-height: 50px; }
 .mbox .btn.small { min-height: 38px; font-size: .85rem; font-weight: 500; color: var(--soft); }
+/* reduced motion (Dec 15, 2026) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
-<div id="gate" hidden>
+<div id="gate" role="main" hidden>
   <form class="gatebox" id="gateform" autocomplete="off">
     <div class="eyebrow">Yale Landing</div>
     <h1>Video previews</h1>
@@ -84,7 +86,7 @@ section { scroll-margin-top: 12px; }
     <div id="gatemsg" role="status" aria-live="polite"></div>
   </form>
 </div>
-<div id="app" hidden>
+<div id="app" role="main" hidden>
 <div class="wrap">
   <div class="top">
     <div>

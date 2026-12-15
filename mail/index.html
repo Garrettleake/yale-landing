@@ -236,7 +236,7 @@ textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent)
   $('whocancel').addEventListener('click', function () { $('who').hidden = true; });
   $('who').addEventListener('click', function (e) { if (e.target === $('who')) $('who').hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('who').hidden = true; });
-  $('lock').addEventListener('click', function () { try { sessionStorage.removeItem(KEEP); } catch (e) {} location.reload(); });
+  $('lock').addEventListener('click', function () { try { sessionStorage.removeItem(KEEP); ['yl-mail-replies', 'yl-video-reviews', 'yl-studio-answers'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} location.reload(); });
   $('gateform').addEventListener('submit', function (ev) { ev.preventDefault(); var pin = $('pin').value; if (!pin) return;
     $('gatemsg').textContent = 'Opening…';
     sheet('&gid=0').then(function (rows) { var h = rows[0] || []; if (h[0] !== 'yl3') throw new Error('nosheet');

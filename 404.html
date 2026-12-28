@@ -37,7 +37,7 @@
 <link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/logos/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/logos/favicon-180.png">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -104,7 +104,7 @@
       <span>Open Today <a href="/#hours">See hours &rsaquo;</a></span>
     </div>
     <a class="brand" href="/" aria-label="Yale Landing — home">
-      <span class="brand-word"><img src="/assets/img/logos/yale-landing-logo.png" alt="Yale Landing" width="1400" height="686"></span><span class="brand-meta"><span class="brand-kicker">Albuquerque</span><span class="brand-dash" aria-hidden="true">—</span><span class="brand-rule">2500 Yale Blvd SE</span></span>
+      <span class="brand-word"><img src="/assets/img/logos/yale-landing-logo-600.png" alt="Yale Landing" width="600" height="294"></span><span class="brand-meta"><span class="brand-kicker">Albuquerque</span><span class="brand-dash" aria-hidden="true">—</span><span class="brand-rule">2500 Yale Blvd SE</span></span>
     </a>
     <div class="header-actions">
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>
@@ -133,7 +133,7 @@
 <!-- ============================ HERO ============================ -->
 <section class="hero">
   <div class="hero__media">
-    <img src="/assets/img/hero-yale-landing-north.jpg" style="object-position:50% 60%" alt="Yale Landing at 2500 Yale Blvd SE: Perico's Burritos · Tacos with the upstairs taproom, and Paletería Cuauhtémoc at the far end of the frontage." width="2048" height="889">
+    <img src="/assets/img/hero-yale-landing-north.jpg" srcset="/assets/img/hero-yale-landing-north-1000.jpg 1000w, /assets/img/hero-yale-landing-north.jpg 2048w" sizes="100vw" fetchpriority="high" style="object-position:50% 60%" alt="Yale Landing at 2500 Yale Blvd SE: Perico's Burritos · Tacos with the upstairs taproom, and Paletería Cuauhtémoc at the far end of the frontage." width="2048" height="889">
   </div>
   <div class="hero__inner">
     <div class="hero__content">
@@ -147,10 +147,6 @@
         <div class="hero__actions">
           <a class="btn btn--light" href="#eat">See Who's Here</a>
           <a class="btn btn--light" href="https://www.google.com/maps/search/?api=1&amp;query=2500+Yale+Blvd+SE+Albuquerque+NM+87106" target="_blank" rel="noopener">Directions</a>
-          <a class="btn btn--light btn--stars" href="https://g.page/r/Cah1nrSxJyJ2EBM/review" target="_blank" rel="noopener" data-reviews>
-            <svg class="stars" width="80" height="14" viewBox="0 0 80 14" aria-hidden="true"><path transform="translate(0 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(16.5 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(33 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(49.5 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(66 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/></svg>
-            <span>Leave a Review</span>
-          </a>
         </div>
       </div>
     </div>
@@ -167,6 +163,33 @@
 </div>
 
 <!-- ============================ EAT + DRINK ============================ -->
+<!-- ============================ ON THE TABLE ============================ -->
+<section class="section food-now" aria-labelledby="food-h">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">On the Table</p>
+        <h2 id="food-h">What People Come For</h2>
+      </div>
+    </div>
+    <div class="food-grid">
+      <a class="food-tile" href="/pericos/">
+        <video muted loop playsinline preload="none" poster="/assets/img/home/home-tacos.jpg" width="432" height="540" aria-hidden="true" data-autoplay><source src="/assets/img/home/home-tacos.mp4" type="video/mp4"></video>
+        <span class="food-tile__cap"><strong>Tacos by the six-pack</strong>Perico's Burritos · Tacos</span>
+      </a>
+      <a class="food-tile" href="/paleteria-cuauhtemoc/">
+        <video muted loop playsinline preload="none" poster="/assets/img/home/home-fresas.jpg" width="432" height="540" aria-hidden="true" data-autoplay><source src="/assets/img/home/home-fresas.mp4" type="video/mp4"></video>
+        <span class="food-tile__cap"><strong>Strawberries with Dubai chocolate</strong>Paletería Cuauhtémoc</span>
+      </a>
+      <a class="food-tile" href="/fmv-brewing/">
+        <video muted loop playsinline preload="none" poster="/assets/img/home/home-beer.jpg" width="432" height="540" aria-hidden="true" data-autoplay><source src="/assets/img/home/home-beer.mp4" type="video/mp4"></video>
+        <span class="food-tile__cap"><strong>New Mexico beer on tap</strong>FMV Brewing Co.</span>
+      </a>
+    </div>
+    <p class="food-note">Dramatization. Food and drinks shown may differ from what is served.</p>
+  </div>
+</section>
+
 <section class="section" id="eat">
   <div class="wrap">
     <div class="section-head">
@@ -182,8 +205,8 @@
       <a class="eat-card" href="/pericos/">
         <div class="eat-card__media">
           <span class="eat-card__status">Open</span>
-          <img src="/assets/img/pericos-storefront.jpg" alt="Perico's storefront at Yale Landing with wood façade and patio seating." width="1086" height="1448">
-          <span class="eat-card__logo"><img src="/assets/img/logos/logo-pericos.png" alt="" width="204" height="84"></span>
+          <img loading="lazy" decoding="async" src="/assets/img/pericos-storefront.jpg" alt="Perico's storefront at Yale Landing with wood façade and patio seating." width="1086" height="1448">
+          <span class="eat-card__logo"><img loading="lazy" decoding="async" src="/assets/img/logos/logo-pericos.png" alt="" width="204" height="84"></span>
         </div>
         <div class="eat-card__body">
           <p class="eat-card__kind">Mexican + New Mexican</p>
@@ -200,8 +223,8 @@
       <a class="eat-card" href="/paleteria-cuauhtemoc/">
         <div class="eat-card__media">
           <span class="eat-card__status">Open</span>
-          <img src="/assets/img/paleteria-storefront.jpg" alt="Paletería Cuauhtémoc storefront with illuminated sign and umbrella patio seating." width="1086" height="1448">
-          <span class="eat-card__logo"><img src="/assets/img/logos/logo-paleteria.png" alt="" width="188" height="188"></span>
+          <img loading="lazy" decoding="async" src="/assets/img/paleteria-storefront.jpg" alt="Paletería Cuauhtémoc storefront with illuminated sign and umbrella patio seating." width="1086" height="1448">
+          <span class="eat-card__logo"><img loading="lazy" decoding="async" src="/assets/img/logos/logo-paleteria.png" alt="" width="188" height="188"></span>
         </div>
         <div class="eat-card__body">
           <p class="eat-card__kind">Paletas · Ice Cream · Aguas Frescas</p>
@@ -218,8 +241,8 @@
       <a class="eat-card" href="/fmv-brewing/">
         <div class="eat-card__media">
           <span class="eat-card__status">Open</span>
-          <img src="/assets/img/fmv-storefront.jpg" alt="FMV Brewing Co. signage on the pergola at the Yale Boulevard corner." width="1447" height="1087">
-          <span class="eat-card__logo"><img src="/assets/img/logos/logo-fmv-light.png" alt="" style="height:22px;max-width:150px" width="1696" height="216"></span>
+          <img loading="lazy" decoding="async" src="/assets/img/fmv-storefront.jpg" alt="FMV Brewing Co. signage on the pergola at the Yale Boulevard corner." width="1447" height="1087">
+          <span class="eat-card__logo"><img loading="lazy" decoding="async" src="/assets/img/logos/logo-fmv-light.png" alt="" style="height:22px;max-width:150px" width="1696" height="216"></span>
         </div>
         <div class="eat-card__body">
           <p class="eat-card__kind">Taproom · Wine · Coffee</p>
@@ -242,6 +265,10 @@
   <div class="wrap">
     <p class="kicker">Before You Drive Over</p>
     <h2>Hours at a Glance</h2>
+    <p class="hours-review"><a class="btn btn--solid btn--stars" href="https://g.page/r/Cah1nrSxJyJ2EBM/review" target="_blank" rel="noopener" data-reviews>
+            <svg class="stars" width="80" height="14" viewBox="0 0 80 14" aria-hidden="true"><path transform="translate(0 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(16.5 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(33 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(49.5 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/><path transform="translate(66 0)" d="M7 .9l1.85 3.86 4.25.56-3.1 2.96.77 4.22L7 10.46 3.23 12.5 4 8.28.9 5.32l4.25-.56z"/></svg>
+            <span>Leave a Review</span>
+          </a></p>
     <div class="hours-board">
       <div class="hours-board__row">
         <strong>Perico's Burritos · Tacos</strong>
@@ -407,11 +434,12 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="/" aria-label="Yale Landing — home">
-          <span class="brand-word"><img src="/assets/img/logos/yale-landing-logo.png" alt="Yale Landing" width="1400" height="686"></span><span class="brand-meta"><span class="brand-kicker">Albuquerque</span><span class="brand-dash" aria-hidden="true">—</span><span class="brand-rule">2500 Yale Blvd SE</span></span>
+          <span class="brand-word"><img src="/assets/img/logos/yale-landing-logo-600.png" alt="Yale Landing" width="600" height="294"></span><span class="brand-meta"><span class="brand-kicker">Albuquerque</span><span class="brand-dash" aria-hidden="true">—</span><span class="brand-rule">2500 Yale Blvd SE</span></span>
         </a>
         <p style="margin-top:1.1rem">2500 Yale Blvd SE<br>Albuquerque, NM 87106</p>
         <p><a href="tel:+15052260002">(505) 226-0002</a></p>
         <p><a href="https://www.google.com/maps/search/?api=1&amp;query=2500+Yale+Blvd+SE+Albuquerque+NM+87106" target="_blank" rel="noopener">Get directions →</a></p>
+        <p class="footer-social"><a href="https://www.instagram.com/yalelandingabq/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/1408889598975912" target="_blank" rel="noopener">Facebook</a><a href="https://x.com/yalelandingabq" target="_blank" rel="noopener">X</a></p>
       </div>
       <div>
         <h2 class="footer-h">Eat + Drink</h2>
@@ -460,6 +488,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/site.js"></script>
+<script src="/assets/js/site.js?v=20261227"></script>
 </body>
 </html>

@@ -1143,3 +1143,50 @@ html.hdr-fixed { scroll-padding-top: calc(var(--hdr-c, 0px) + 12px); }
   .site-nav { visibility: hidden; transition: max-height .3s ease, visibility 0s linear .3s; }
   .site-nav.is-open { visibility: visible; transition: max-height .3s ease, visibility 0s; }
 }
+
+
+/* ---------- Dec 27, 2026: review fixes ---------- */
+/* Food first on the home page */
+.food-now { padding-bottom: 0; }
+.food-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.food-tile { position: relative; display: block; overflow: hidden; background: var(--black); color: #fff; text-decoration: none; aspect-ratio: 4 / 5; }
+.food-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.food-tile__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem 1rem .9rem; font-size: .8rem; letter-spacing: .04em;
+  background: linear-gradient(to top, rgba(4,12,26,.88), rgba(4,12,26,0)); }
+.food-tile__cap strong { display: block; font-family: var(--display); font-size: 1.05rem; letter-spacing: 0; margin-bottom: .15rem; }
+.food-tile:hover .food-tile__cap strong, .food-tile:focus-visible .food-tile__cap strong { text-decoration: underline; text-underline-offset: 4px; }
+.food-note { margin: .8rem 0 0; font-size: .72rem; color: var(--gray); }
+@media (max-width: 640px) {
+  .food-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .food-tile:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 11; }
+  .food-tile__cap strong { font-size: .95rem; }
+}
+.hours-review { margin: .2rem 0 1.6rem; }
+/* Smaller logo on phones so the page starts sooner */
+@media (max-width: 640px) {
+  .brand-word img { width: min(210px, 54vw); }
+  .header-top { padding-top: .7rem; padding-bottom: .6rem; }
+}
+/* Links big enough to tap */
+.footer-social { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .4rem; }
+@media (max-width: 760px) {
+  .site-footer ul { gap: .1rem; }
+  .site-footer li a, .footer-brand p a, .footer-social a { display: inline-block; padding: .55rem 0; min-height: 34px; }
+  .footer-legal a { display: inline-block; padding: .55rem .2rem; }
+  .lease-types a { display: inline-block; padding: .3rem 0; }
+}
+/* Brochure: a tappable cover on phones, the framed PDF on larger screens */
+.pdf-cover { display: none; text-decoration: none; text-align: center; }
+.pdf-cover img { width: 100%; max-width: 420px; height: auto; margin: 0 auto 1rem; border: 1px solid var(--line); display: block; }
+@media (max-width: 760px) {
+  .pdf-frame, .pdf-fallback { display: none; }
+  .pdf-cover { display: block; }
+}
+/* Leasing enquiry */
+.lease-form { margin-top: 1.8rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.2); max-width: 44ch; display: grid; gap: .8rem; color: #fff; }
+.lease-form__h { font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin: 0; }
+.lease-form label { display: grid; gap: .3rem; font-size: .8rem; color: rgba(255,255,255,.8); }
+.lease-form input, .lease-form select { font: inherit; font-size: 1rem; padding: .7rem .75rem; border: 1px solid rgba(255,255,255,.35); background: #fff; color: var(--black); border-radius: 0; width: 100%; }
+.lease-form input:focus-visible, .lease-form select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.lease-form .btn { justify-self: start; }
+.lease-form__note { font-size: .78rem; color: rgba(255,255,255,.7); margin: 0; }

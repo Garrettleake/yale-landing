@@ -364,6 +364,42 @@
   document.body.appendChild(tabNote);
   markNewTab(document);
 
+  // Home page food clips: play only while on screen, never for people who ask for less motion.
+  (function () {
+    var vids = document.querySelectorAll("video[data-autoplay]");
+    if (!vids.length) return;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else { v.pause(); }
+      });
+    }, { threshold: 0.35 });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+
+  // Leasing enquiry: opens the visitor's own email app, addressed to the leasing contact.
+  (function () {
+    var f = document.getElementById("lease-form");
+    if (!f) return;
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var name = f.elements.name.value.trim(), contact = f.elements.contact.value.trim();
+      var note = f.querySelector(".lease-form__note");
+      if (!name || !contact) {
+        if (note) note.textContent = "Please add your name and a phone number or email first.";
+        (name ? f.elements.contact : f.elements.name).focus();
+        return;
+      }
+      var body = "Name: " + name + "\nPhone or email: " + contact + "\nType of business: " + f.elements.business.value.trim() +
+        "\nSpace: " + f.elements.space.value + "\n\nSent from yalelandingabq.com/lease";
+      try { if (typeof window.gtag === "function") window.gtag("event", "lease_form_email", { space: f.elements.space.value }); } catch (err) {}
+      window.location.href = "mailto:ted@coeandpeterson.com?subject=" + encodeURIComponent("Yale Landing leasing enquiry") + "&body=" + encodeURIComponent(body);
+    });
+  })();
+
   // Footer year
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = new Date().getFullYear();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>Video studio | Yale Landing</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -11,6 +11,18 @@
 
 <link rel="icon" href="/assets/img/logos/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logos/favicon-32.png">
+<!-- iPhone home screen app: Share, Add to Home Screen. Opens full screen with no address bar. -->
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/logos/app-icon-180.png">
+<link rel="manifest" href="/assets/app/studio.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YL Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html{background:#0B1B33}
+html.yl-app body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+</style>
+<script>if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)){document.documentElement.classList.add('yl-app');}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root {
